@@ -298,9 +298,8 @@ layout {
     // Managed by dms/colors.kdl.
     // background-color "transparent"
     focus-ring {
-        // Managed by dms/layout.kdl.
+        // Managed by dms/layout.kdl and dms/rainbow.kdl.
         width 1.8
-        active-gradient from="#244a38" to="#20403a" angle=45 relative-to="workspace-view" in="oklch longer hue"
         inactive-color "#434b48"
     }
     center-focused-column "never"
@@ -322,10 +321,9 @@ layout {
     // Alternatively, you can override it with a window rule called
     // `draw-border-with-background`.
     border {
-        // Managed by dms/layout.kdl and dms/colors.kdl.
+        // Managed by dms/layout.kdl, dms/colors.kdl, and dms/rainbow.kdl.
         // off
         width 1.6
-        active-color   "#234539"
         inactive-color "#434b48"
         // urgent-color   "#cc4444"
     }
@@ -337,6 +335,8 @@ layout {
         // color "#0007"
     }
 }
+
+include optional=true "dms/rainbow.kdl"
 
 // ============================================================================
 // Steam & Steam Games Ruleset

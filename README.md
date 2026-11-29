@@ -23,11 +23,16 @@
 Built on top of [niri](https://github.com/YaLTeR/niri) and [dux-shell](https://duxlabs.dev/), with my own configs and tweaks:
 
 - **Custom Niri shaders & rules**: liquid-glass window open/close GLSL shaders, tuned blur and column proportions, and a dedicated Steam / Proton window ruleset
+- **Dynamic OKLCH rainbow focus-ring & border**: wallpaper-matched Niri `focus-ring` and `border` gradients (`dms/rainbow.kdl`) generated on theme changes via `matugen` (`niri-border-oklch.py`) using perceptual OKLCH math, a `35°–55°` analogous hue arc, and neutral handling for grey wallpapers
 - **Shell & theming extras**: tuned DMS layout and keybinds, `gruvboxMulti` theme, `materialPlayer` & `screenCaptureToolbar` plugins, `dfiles` as the XDG file-picker portal, Darkly Qt/GTK setup, and a custom `matugen` template for `micro`
 - **Terminal & shell**: Kitty with cursor trail and powerline tabs, Zsh + customized Starship prompt, custom Fastfetch logo, Yazi (`smart-enter`), and custom Cava shaders
 - **Editors & media**: LazyVim (`nvim`), `micro`, `zed`, and `mpv` configured with `modernz`, `thumbfast`, and `mpv-anilist-updater`
 - **Shared Proton for gaming**: optional `Proton-CachyOS Latest` installed once into Steam's `compatibilitytools.d` so both Steam and Lutris (via `umu`) share the same runner, with `.protonplus` metadata for ProtonPlus updates (prompted on normal install, automatic with `--me`)
 - **Fonts & wallpapers**: bundled UI fonts (`Oxanium`, `Bodoni Moda`, `Roboto Flex`), `GoogleSansCode Nerd Font`, and curated wallpapers
+
+> [!NOTE]
+> **Why is there a Python script for the rainbow ring?**
+> Everything else in this repo is declarative config, so having a `matugen` `post_hook` script is worth explaining. Matugen's built-in template filters work in HSL/RGB, which are not perceptually uniform (darkening cool-grey or desaturated wallpapers in HSL can blow out into bright blue/cyan) and cannot perform sRGB ↔ OKLCH gamut mapping or conditional analogous hue-arc clamping. [`niri-border-oklch.py`](matugen/.config/matugen/scripts/niri-border-oklch.py) uses only the Python standard library (`json`, `math`, `sys`, `pathlib`)—no third-party packages, no network calls, and no subprocesses—and only writes `~/.config/niri/dms/rainbow.kdl` when the output changes. Because `niri/config.kdl` loads it via `include optional=true "dms/rainbow.kdl"`, you can disable it anytime by removing `[templates.niri_rainbow]` from [`matugen/config.toml`](matugen/.config/matugen/config.toml).
 
 ## Install
 
