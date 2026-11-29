@@ -116,6 +116,9 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
+# Keep comments readable while following Kitty/DMS ANSI colors (default fg=black matches background)
+ZSH_HIGHLIGHT_STYLES[comment]='fg=244'
+
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
@@ -177,9 +180,49 @@ function y() {
   command rm -f -- "$tmp"
 }
 
-# evals
-eval "$(starship init zsh)"
-eval "$(zoxide init zsh)"
+# Directory icon for Starship (in-process, avoids spawning sh per prompt)
+_starship_update_dir_icon() {
+  case "$PWD" in
+    "$HOME") export STARSHIP_DIR_ICON="󰋜" ;;
+    "$HOME/Desktop"*) export STARSHIP_DIR_ICON="󰟀" ;;
+    "$HOME/Documents"*) export STARSHIP_DIR_ICON="󰈙" ;;
+    "$HOME/Downloads"*) export STARSHIP_DIR_ICON="󰇚" ;;
+    "$HOME/Music"*) export STARSHIP_DIR_ICON="󰎈" ;;
+    "$HOME/Pictures"*) export STARSHIP_DIR_ICON="󰉏" ;;
+    "$HOME/Videos"*) export STARSHIP_DIR_ICON="󰕧" ;;
+    "$HOME/Projects"*|"$HOME/Workspace"*) export STARSHIP_DIR_ICON="󰏗" ;;
+    "$HOME/GitHub"*) export STARSHIP_DIR_ICON="󰊤" ;;
+    "$HOME/.config"*|"/etc"*) export STARSHIP_DIR_ICON="󰒓" ;;
+    "$HOME/.ssh"*) export STARSHIP_DIR_ICON="󰢬" ;;
+    "$HOME/.local"*) export STARSHIP_DIR_ICON="󰉉" ;;
+    "$HOME/.cache"*|"/tmp"*) export STARSHIP_DIR_ICON="󰃨" ;;
+    *) export STARSHIP_DIR_ICON="󰜥" ;;
+  esac
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _starship_update_dir_icon
+_starship_update_dir_icon
+
+# Cached shell integrations (regenerated when binaries update)
+_zsh_cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+[[ -d "$_zsh_cache_dir" ]] || mkdir -p "$_zsh_cache_dir"
+
+if (( $+commands[starship] )); then
+  _starship_cache="$_zsh_cache_dir/starship_init.zsh"
+  if [[ ! -f "$_starship_cache" || "$commands[starship]" -nt "$_starship_cache" ]]; then
+    starship init zsh >| "$_starship_cache"
+  fi
+  source "$_starship_cache"
+fi
+
+if (( $+commands[zoxide] )); then
+  _zoxide_cache="$_zsh_cache_dir/zoxide_init.zsh"
+  if [[ ! -f "$_zoxide_cache" || "$commands[zoxide]" -nt "$_zoxide_cache" ]]; then
+    zoxide init zsh >| "$_zoxide_cache"
+  fi
+  source "$_zoxide_cache"
+fi
+unset _zsh_cache_dir _starship_cache _zoxide_cache
 
 # bun completions
 [ -s "/home/nkaet/.bun/_bun" ] && source "/home/nkaet/.bun/_bun"

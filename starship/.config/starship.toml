@@ -5,53 +5,43 @@
 # stays the single source of truth.
 
 add_newline = false
-scan_timeout = 500
+scan_timeout = 30
+command_timeout = 200
 
 format = """
-${custom.dir_icon}$username$hostname$directory $git_branch$git_state$git_commit$git_status$cmd_duration
+${env_var.STARSHIP_DIR_ICON}$container$username$hostname$directory $git_branch$git_state$git_commit$git_status$cmd_duration
 $status$jobs$character"""
 
 [character]
 success_symbol = "[  󰁕](bold cyan)"
 error_symbol = "[  󰅖](bold red)"
 
-[custom.dir_icon]
-when = true
-shell = ["sh"]
+[env_var.STARSHIP_DIR_ICON]
+variable = "STARSHIP_DIR_ICON"
 style = "bold fg:blue"
-format = "[$output]($style) [❘](fg:bright-black) "
-command = '''
-case "$PWD" in
-  "$HOME") echo "󰋜" ;;
-  "$HOME/Desktop"*) echo "󰟀" ;;
-  "$HOME/Documents"*) echo "󰈙" ;;
-  "$HOME/Downloads"*) echo "󰇚" ;;
-  "$HOME/Music"*) echo "󰎈" ;;
-  "$HOME/Pictures"*) echo "󰉏" ;;
-  "$HOME/Videos"*) echo "󰕧" ;;
-  "$HOME/Projects"*|"$HOME/Workspace"*) echo "󰏗" ;;
-  "$HOME/GitHub"*) echo "󰊤" ;;
-  "$HOME/.config"*|"/etc"*) echo "󰒓" ;;
-  "$HOME/.ssh"*) echo "󰢬" ;;
-  "$HOME/.local"*) echo "󰉉" ;;
-  "$HOME/.cache"*|"/tmp"*) echo "󰃨" ;;
-  *) echo "󰜥" ;;
-esac
-'''
+format = "[$env_value]($style) [❘](fg:bright-black) "
+
+[container]
+symbol = "󰆦"
+style = "bold fg:yellow"
+format = '[$symbol \[$name\]]($style) '
 
 [directory]
 home_symbol = "~"
-read_only = " 󰌾 "
-style = "bold fg:cyan"
+read_only = " 󰌾"
+read_only_style = "fg:red"
+style = "fg:cyan"
+repo_root_style = "bold fg:cyan"
 truncation_length = 6
 truncation_symbol = "••/"
-format = '[$path]($style)'
+format = '[$path]($style)[$read_only]($read_only_style)'
+repo_root_format = '[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)'
 
 [git_branch]
 symbol = "󰘬"
 truncation_length = 12
 truncation_symbol = ""
-format = '[$symbol $branch(:$remote_branch)](bold fg:blue)'
+format = '[$symbol $branch(:$remote_branch)](bold fg:blue) '
 
 [cmd_duration]
 min_time = 1000
@@ -64,7 +54,7 @@ disabled = false
 show_always = false
 style_user = "bold fg:cyan"
 style_root = "bold fg:red"
-format = '[$user](bold fg:cyan)'
+format = '[$user]($style)'
 
 [hostname]
 ssh_only = true
@@ -73,27 +63,27 @@ format = '[@$hostname](bold fg:cyan) '
 
 [git_state]
 style = "bold fg:yellow"
-format = ' [$state( $progress_current/$progress_total)]($style)'
+format = '[$state( $progress_current/$progress_total)]($style) '
 
 [git_commit]
 style = "bold fg:red"
 commit_hash_length = 4
-format = '( 󰊢 [$hash]($style) )'
+format = '(󰊢 [$hash]($style) )'
 
 [git_status]
 ignore_submodules = true
 style = "bold fg:cyan"
-format = '([\[$all_status$ahead_behind\] ]($style))'
+format = '([\[ $conflicted$staged$modified$renamed$deleted$untracked\] ]($style))([$ahead_behind]($style))'
 conflicted = "󰅖 "
-ahead = "󰁔 "
-behind = "󰁕 "
-diverged = "󰂺 "
-untracked = "󰋗 "
-stashed = "󰏗 "
+staged = "󰄬 "
 modified = "󰏫 "
-staged = "󰐕 "
-renamed = "󰑕 "
+renamed = "󰗧 "
 deleted = "󰆴 "
+stashed = ""
+untracked = "󰋗 "
+ahead = "↑${count} "
+behind = "↓${count} "
+diverged = "↑${ahead_count}↓${behind_count} "
 
 [status]
 disabled = false

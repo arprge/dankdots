@@ -491,8 +491,8 @@
       "name": "Desktop Clock",
       "enabled": true,
       "config": {
-        "style": "analog",
-        "transparency": 0.97,
+        "style": "expressive",
+        "transparency": 0.02,
         "colorMode": "primary",
         "customColor": "#dfd1b7",
         "showDate": false,
@@ -916,7 +916,7 @@
       "h": 1.5,
       "col": 0,
       "row": 1,
-      "deviceName": "backlight:intel_backlight"
+      "deviceName": "leds:tpacpi::kbd_backlight"
     },
     {
       "id": "volumeSlider",
@@ -1105,7 +1105,7 @@
   "calendarBackend": "auto",
   "updaterNotify": true,
   "updaterUpgradeInWindow": true,
-  "iconThemeDark": "Papirus-Dark",
+  "iconThemeDark": "Papirus",
   "terminalOpacity": 92,
   "terminalPalette": "low",
   "fadeToLockEnabled": true,
