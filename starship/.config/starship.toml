@@ -13,7 +13,7 @@ ${env_var.STARSHIP_DIR_ICON}$container$username$hostname$directory $git_branch$g
 $status$jobs$character"""
 
 [character]
-success_symbol = "[  󰁕](bold cyan)"
+success_symbol = "[  ](bold cyan)"
 error_symbol = "[  󰅖](bold red)"
 
 [env_var.STARSHIP_DIR_ICON]
