@@ -22,19 +22,6 @@ layer-rule {
     place-within-backdrop true
 }
 
-
-// Disable blur for bar dropdown popouts so their edges do not expose a
-// wallpaper-colored blur line. Toast/notification popups (dms:toast,
-// dms:notification-popup) are intentionally excluded. Trailing
-// ":background" surfaces match too.
-// layer-rule {
-//     match namespace="^dms:(control-center|notification-center-popout|battery|color-picker|layout|power-menu|system-update|vpn|focused-window-popout|tray-overflow-menu|tray-menu-window|popout|niri-overview-spotlight|app-launcher|launcher-context-menu|dash|process-list-popout|clipboard-popout|clipboard-context-menu|notepad-context-menu|notification-context-menu|dock-context-menu|dock-trash-context-menu|osd|tooltip)"
-//     background-effect {
-//         blur false
-//         xray false
-//     }
-// }
-
 overview {
     workspace-shadow {
         off
@@ -180,21 +167,6 @@ animations {
     }
 }
 
-// Work around WezTerm's initial configure bug
-// by setting an empty default-column-width.
-window-rule {
-    // This regular expression is intentionally made as specific as possible,
-    // since this is the default config, and we want no false positives.
-    // You can get away with just app-id="wezterm" if you want.
-    match app-id=r#"^org\.wezfurlong\.wezterm$"#
-    default-column-width {}
-}
-window-rule {
-    match app-id=r#"^org\.gnome\."#
-    draw-border-with-background false
-    geometry-corner-radius 12
-    clip-to-geometry true
-}
 window-rule {
     match app-id=r#"^gnome-control-center$"#
     match app-id=r#"^pavucontrol$"#
@@ -216,14 +188,6 @@ window-rule {
     open-floating true
 }
 window-rule {
-    match app-id=r#"^org\.wezfurlong\.wezterm$"#
-    match app-id="Alacritty"
-    match app-id="zen"
-    match app-id="com.mitchellh.ghostty"
-    match app-id="kitty"
-    draw-border-with-background false
-}
-window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     match app-id="zoom"
     open-floating true
@@ -232,12 +196,10 @@ window-rule {
     match app-id="kitty-yazi"
     default-column-width { fixed 900; }
     background-effect {
-      blur true
-      xray true
+        blur true
+        xray true
     }
 }
-
-// ---------------
 
 debug {
     honor-xdg-activation-with-invalid-serial
@@ -263,8 +225,10 @@ include optional=true "dms/cursor.kdl"
 include "dms/input.kdl"
 include "dms/windowrules.kdl"
 
+// Seal 1px fractional-scale border seams on opaque apps that need it.
 window-rule {
     match app-id=r#"^com\.ayugram\.desktop$"#
+    match app-id=r#"^com\.microsoft\.VSCode$"#
     draw-border-with-background true
 }
 
@@ -272,6 +236,10 @@ binds {
     Print { spawn "dms" "screenshot" "--no-notify"; }
     Mod+MouseBack { focus-column-left; }
     Mod+MouseForward { focus-column-right; }
+    Mod+Ctrl+7 { set-column-width "87%"; }
+    Mod+Ctrl+8 { set-column-width "63%"; }
+    Mod+Ctrl+9 { set-column-width "50%"; }
+    Mod+Ctrl+0 { set-column-width "37%"; }
 }
 
 // Override DMS's generated keyboard layout settings.
@@ -292,7 +260,7 @@ blur {
     saturation 1.2
 }
 
-// Override DMS's generated border and focus-ring colors for a subtle dark look.
+// Override DMS's generated border and focus-ring dimensions (colors come from dms/rainbow.kdl).
 layout {
     // Set gaps around windows in logical pixels.
     // Managed by dms/colors.kdl.
@@ -331,7 +299,7 @@ layout {
         softness 30
         spread 5
         offset x=0 y=5
-        // Managed by dms/colors.kdl 
+        // Managed by dms/colors.kdl
         // color "#0007"
     }
 }

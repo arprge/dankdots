@@ -12,7 +12,9 @@
     "videoCodec": "av1_10bit",
     "audioCodec": "opus",
     "copyToClipboard": true,
-    "saveToDisk": false
+    "saveToDisk": false,
+    "mediaMode": "video",
+    "isVideoMode": true
   },
   "materialPlayer": {
     "enabled": true

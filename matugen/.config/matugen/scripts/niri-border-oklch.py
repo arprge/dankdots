@@ -25,14 +25,14 @@ ACTIVE_L_TO = 0.28
 GREY_L_FROM = 0.355
 GREY_L_TO = 0.28
 
-ACTIVE_C1_SCALE = 0.46
-ACTIVE_C2_SCALE = 0.36
-ACTIVE_C1_MAX = 0.040
-ACTIVE_C2_MAX = 0.030
+ACTIVE_C1_SCALE = 0.52
+ACTIVE_C2_SCALE = 0.42
+ACTIVE_C1_MAX = 0.055
+ACTIVE_C2_MAX = 0.045
 
-# Keep the gradient within a subtle analogous arc so hues don't drift too far
-MIN_HUE_ARC = 35.0
-MAX_HUE_ARC = 55.0
+# Richer analogous arc (65..95 deg) for a multi-tone gradient without drifting off-palette
+MIN_HUE_ARC = 65.0
+MAX_HUE_ARC = 95.0
 
 INACTIVE_L = 0.255
 INACTIVE_C_SCALE = 0.16
@@ -155,7 +155,11 @@ def pick_gradient_colors(palette: dict[str, str]) -> tuple[str, str, str]:
     # Shortest signed angle (-180..+180 deg) from `from_hue` to `to_hue`
     hue_delta = ((to_hue - from_hue + 180.0) % 360.0) - 180.0
     direction = 1.0 if hue_delta >= 0 else -1.0
-    to_hue = (from_hue + direction * clamp(abs(hue_delta), MIN_HUE_ARC, MAX_HUE_ARC)) % 360.0
+    arc = clamp(abs(hue_delta), MIN_HUE_ARC, MAX_HUE_ARC)
+    to_hue = (from_hue + direction * arc) % 360.0
+    # Steer blue/cyan wallpapers toward cyan/teal instead of swinging into purple/magenta
+    if 190.0 <= from_hue <= 275.0 and 275.0 < to_hue <= 335.0:
+        to_hue = (from_hue - arc) % 360.0
 
     # Keep grey/monochrome wallpapers neutral instead of boosting chroma
     if wall_chroma < 0.022 and tertiary.c < 0.035:

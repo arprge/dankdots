@@ -1,5 +1,5 @@
-color-link default "white"
-color-link comment "cyan"
+color-link default "default"
+color-link comment "244"
 color-link identifier "blue"
 color-link constant "yellow"
 color-link constant.string "green"
