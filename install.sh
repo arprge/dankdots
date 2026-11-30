@@ -378,6 +378,17 @@ process_package() {
       continue
     fi
 
+    # Skip DMS-regenerated GTK/Qt icon-theme files on global --sync unless 'theme' is explicitly requested
+    if [[ "$MODE" == "sync" && ${#REQUESTED_PACKAGES[@]} -eq 0 && (
+      "$rel" == ".config/gtk-3.0/settings.ini" ||
+      "$rel" == ".config/gtk-4.0/settings.ini" ||
+      "$rel" == ".config/qt5ct/qt5ct.conf" ||
+      "$rel" == ".config/qt6ct/qt6ct.conf"
+    ) ]]; then
+      info "Skipping DMS-generated theme file: $rel (pass 'theme' explicitly to sync)"
+      continue
+    fi
+
     case "$MODE" in
       install)           install_file "$src" "$dst" ;;
       unlink|uninstall)  unlink_file "$src" "$dst" ;;
