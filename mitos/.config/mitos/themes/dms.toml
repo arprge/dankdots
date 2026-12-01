@@ -1,0 +1,160 @@
+# Mitos DMS theme (dynamic matugen template)
+# Base syntax palette: base46 chocolate (harmony = 0), transparent background
+
+# Syntax highlighting
+"attribute" = "cyan"
+"type" = "yellow"
+"type.builtin" = "yellow"
+"type.enum.variant" = "teal"
+"constructor" = "blue"
+
+"constant" = "orange"
+"constant.character" = "teal"
+"constant.character.escape" = "pink"
+"constant.numeric" = "orange"
+"constant.builtin.boolean" = "orange"
+
+"string" = "green"
+"string.regexp" = "pink"
+"string.special" = "blue"
+"string.special.symbol" = "red"
+
+"comment" = { fg = "light_grey", modifiers = ["italic"] }
+
+"variable" = "base06"
+"variable.parameter" = "green"
+"variable.builtin" = "red"
+"variable.other.member" = "purple"
+
+"label" = "blue"
+"punctuation" = "base06"
+"punctuation.bracket" = "base06"
+"punctuation.special" = "cyan"
+
+"keyword" = "red"
+"keyword.control.conditional" = { fg = "red", modifiers = ["italic"] }
+"operator" = "blue"
+
+"function" = "blue"
+"function.builtin" = "yellow"
+"function.macro" = "sun"
+
+"tag" = "red"
+"namespace" = "beige"
+"special" = "blue"
+
+"markup.heading.1" = "red"
+"markup.heading.2" = "orange"
+"markup.heading.3" = "yellow"
+"markup.heading.4" = "green"
+"markup.heading.5" = "cyan"
+"markup.heading.6" = "purple"
+"markup.list" = "teal"
+"markup.list.unchecked" = "light_grey"
+"markup.list.checked" = "green"
+"markup.bold" = { fg = "yellow", modifiers = ["bold"] }
+"markup.italic" = { fg = "purple", modifiers = ["italic"] }
+"markup.strikethrough" = { modifiers = ["crossed_out"] }
+"markup.link.url" = { fg = "blue", modifiers = ["italic", "underlined"] }
+"markup.link.text" = "cyan"
+"markup.link.label" = "teal"
+"markup.raw" = "green"
+"markup.quote" = "beige"
+
+"diff.plus" = "green"
+"diff.minus" = "red"
+"diff.delta" = "blue"
+
+# User Interface (transparent background + dynamic matugen accents)
+"ui.background" = { fg = "white" }
+"ui.background.separator" = { fg = "line" }
+"ui.gutter" = {}
+
+"ui.linenr" = { fg = "grey_fg" }
+"ui.linenr.selected" = { fg = "dms_primary", modifiers = ["bold"] }
+
+"ui.statusline" = { fg = "white", bg = "statusline_bg" }
+"ui.statusline.inactive" = { fg = "light_grey", bg = "statusline_bg" }
+"ui.statusline.normal" = { fg = "darker_black", bg = "dms_primary", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "darker_black", bg = "green", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "darker_black", bg = "purple", modifiers = ["bold"] }
+
+"ui.popup" = { fg = "white", bg = "black2" }
+"ui.window" = { fg = "line" }
+"ui.help" = { fg = "base05", bg = "black2" }
+
+"ui.bufferline" = { fg = "light_grey" }
+"ui.bufferline.active" = { fg = "dms_primary", bg = "dms_surface", underline = { color = "dms_primary", style = "line" } }
+"ui.bufferline.background" = {}
+
+"ui.text" = "white"
+"ui.text.focus" = { fg = "white", bg = "one_bg", modifiers = ["bold"] }
+"ui.text.inactive" = { fg = "light_grey" }
+"ui.text.directory" = { fg = "folder_bg" }
+
+"ui.virtual" = "grey_fg"
+"ui.virtual.ruler" = { bg = "one_bg" }
+"ui.virtual.indent-guide" = "one_bg"
+"ui.virtual.inlay-hint" = { fg = "light_grey", bg = "black2" }
+"ui.virtual.jump-label" = { fg = "dms_primary", modifiers = ["bold"] }
+
+"ui.selection" = { bg = "dms_selection" }
+"ui.selection.primary" = { bg = "dms_selection" }
+
+"ui.cursor" = { fg = "darker_black", bg = "beige" }
+"ui.cursor.primary" = { fg = "darker_black", bg = "white" }
+"ui.cursor.match" = { fg = "sun", modifiers = ["bold"] }
+"ui.cursor.primary.normal" = { fg = "darker_black", bg = "white" }
+"ui.cursor.primary.insert" = { fg = "darker_black", bg = "green" }
+"ui.cursor.primary.select" = { fg = "darker_black", bg = "purple" }
+
+"ui.cursorline.primary" = { bg = "dms_surface" }
+"ui.highlight" = { bg = "one_bg2", modifiers = ["bold"] }
+
+"ui.menu" = { fg = "base05", bg = "black2" }
+"ui.menu.selected" = { fg = "darker_black", bg = "dms_primary", modifiers = ["bold"] }
+"ui.menu.scroll" = { fg = "light_grey", bg = "black2" }
+
+"diagnostic.error" = { underline = { color = "red", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "yellow", style = "curl" } }
+"diagnostic.info" = { underline = { color = "blue", style = "curl" } }
+"diagnostic.hint" = { underline = { color = "teal", style = "curl" } }
+
+"error" = "red"
+"warning" = "yellow"
+"info" = "blue"
+"hint" = "teal"
+
+[palette]
+# Dynamic matugen colors
+dms_primary = "#c0c6d5"
+dms_surface = "#1f1f21"
+dms_selection = "#414753"
+
+# Base46 chocolate palette
+white = "#cdc0ad"
+darker_black = "#201d1c"
+black = "#252221"
+black2 = "#2b2827"
+one_bg = "#2f2c2b"
+one_bg2 = "#393635"
+grey_fg = "#575453"
+light_grey = "#6b6867"
+line = "#322f2e"
+statusline_bg = "#292625"
+folder_bg = "#768b9b"
+
+base05 = "#c8baa4"
+base06 = "#beae94"
+
+red = "#c65f5f"
+pink = "#d16a6a"
+green = "#8ca589"
+blue = "#7d92a2"
+yellow = "#d9b27c"
+sun = "#e1ba84"
+purple = "#998396"
+teal = "#749689"
+orange = "#d08b65"
+cyan = "#829e9b"
+beige = "#ab9382"

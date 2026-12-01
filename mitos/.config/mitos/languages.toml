@@ -1,0 +1,40 @@
+# Extend config file syntax highlighting in Mitos
+# (Built-in grammars already cover toml, yaml, json, jsonc, kdl, env, bash, hyprlang, nginx, ssh_client_config, git-config)
+
+[[language]]
+name = "ini"
+file-types = [
+  "ini",
+  "cfg",
+  "properties",
+  "desktop",
+  "service",
+  "timer",
+  "socket",
+  "target",
+  "mount",
+  "path",
+  "automount",
+  "slice",
+  { glob = ".editorconfig" },
+]
+
+[[language]]
+name = "hyprlang"
+file-types = [
+  "hl",
+  { glob = "hypr*.conf" },
+]
+
+[[language]]
+name = "conf"
+scope = "source.conf"
+grammar = "bash"
+comment-token = "#"
+file-types = [
+  "conf",
+  "cnf",
+  "rules",
+  { glob = "*.conf" },
+]
+

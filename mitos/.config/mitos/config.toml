@@ -1,0 +1,22 @@
+# managed dynamically by matugen  ~/.config/mitos/themes/dms.toml
+theme = "dms"
+
+[editor]
+true-color = true
+line-number = "absolute"
+
+# useful for me
+cursorline = true
+bufferline = "multiple"
+auto-format = true
+
+[editor.soft-wrap]
+enable = true # vim.opt.wrap = true
+
+[editor.cursor.shape]
+normal = "block"
+insert = "bar"
+select = "underline"
+
+[editor.indent-guides]
+render = true

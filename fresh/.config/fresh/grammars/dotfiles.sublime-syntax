@@ -1,0 +1,103 @@
+%YAML 1.2
+---
+name: Dotfiles
+file_extensions:
+  - conf
+  - cnf
+  - cfg
+  - rules
+  - env
+scope: source.dotfiles
+
+contexts:
+  main:
+    - include: comments
+    - include: sections
+    - include: kv_equals
+    - include: kv_space
+    - include: values
+    - include: punctuation
+
+  comments:
+    - match: '#.*$'
+      scope: comment.line.number-sign.dotfiles
+    - match: '(?<!\S);.*$'
+      scope: comment.line.semicolon.dotfiles
+    - match: '//.*$'
+      scope: comment.line.double-slash.dotfiles
+
+  sections:
+    - match: '^\s*(\[)([^\]]+)(\])'
+      captures:
+        1: punctuation.definition.section.begin.dotfiles
+        2: entity.name.section.dotfiles
+        3: punctuation.definition.section.end.dotfiles
+
+  kv_equals:
+    - match: '^\s*([A-Za-z0-9_.\-:]+)\s*(=)'
+      captures:
+        1: support.type.property-name.dotfiles
+        2: keyword.operator.assignment.dotfiles
+      push: line_value
+
+  kv_space:
+    - match: '^\s*(include|source|import|map|mouse_map|bind|unbind|exec|window-rule|layer-rule|env|export)\b'
+      scope: keyword.control.dotfiles
+      push: line_value
+    - match: '^\s*([A-Za-z_][A-Za-z0-9_.\-]*)(?=\s+[^\s#;{])'
+      captures:
+        1: support.type.property-name.dotfiles
+      push: line_value
+
+  line_value:
+    - match: '$'
+      pop: true
+    - include: comments
+    - include: values
+    - include: punctuation
+
+  values:
+    - match: '"'
+      scope: punctuation.definition.string.begin.dotfiles
+      push: double_quoted_string
+    - match: "'"
+      scope: punctuation.definition.string.begin.dotfiles
+      push: single_quoted_string
+    - match: '(?<![A-Za-z0-9_\-])(true|false|yes|no|on|off|enabled|disabled|auto|none|null|default)(?![A-Za-z0-9_\-])'
+      scope: constant.language.boolean.dotfiles
+    - match: '(#[0-9A-Fa-f]{3,8})(?![A-Za-z0-9_\-])'
+      scope: constant.other.color.hex.dotfiles
+    - match: '(?<![A-Za-z0-9_\-])0[xX][0-9A-Fa-f]+(?![A-Za-z0-9_\-])'
+      scope: constant.numeric.hex.dotfiles
+    - match: '(?<![A-Za-z0-9_.])[+-]?\d+(?:\.\d+)?(?:px|pt|em|rem|ms|s|m|h|%|deg)?(?![A-Za-z0-9_\-])'
+      scope: constant.numeric.dotfiles
+    - match: '(?<![A-Za-z0-9_\-])(?:ctrl|alt|shift|super|mod|cmd|meta)(?:\+[A-Za-z0-9_.\-]+)+(?![A-Za-z0-9_\-])'
+      scope: constant.other.keybind.dotfiles
+    - match: '(?:~|\.{1,2})?/[^\s"'';#{}()\[\]]+'
+      scope: string.unquoted.path.dotfiles
+    - match: 'https?://[^\s"'';#{}()\[\]]+'
+      scope: markup.underline.link.dotfiles
+
+  double_quoted_string:
+    - match: '\\.'
+      scope: constant.character.escape.dotfiles
+    - match: '"'
+      scope: punctuation.definition.string.end.dotfiles
+      pop: true
+    - match: '[^"\\]+'
+      scope: string.quoted.double.dotfiles
+
+  single_quoted_string:
+    - match: "\\\\."
+      scope: constant.character.escape.dotfiles
+    - match: "'"
+      scope: punctuation.definition.string.end.dotfiles
+      pop: true
+    - match: "[^'\\\\]+"
+      scope: string.quoted.single.dotfiles
+
+  punctuation:
+    - match: '[{}\[\]()]'
+      scope: punctuation.section.dotfiles
+    - match: '[,:]'
+      scope: punctuation.separator.dotfiles

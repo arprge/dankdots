@@ -3,7 +3,24 @@
 
 [config]
 
+[config.custom_colors]
+syn_red = { color = "#f7768e", blend = true }
+syn_green = { color = "#9ece6a", blend = true }
+syn_yellow = { color = "#e0af68", blend = true }
+syn_blue = { color = "#7aa2f7", blend = true }
+syn_purple = { color = "#bb9af7", blend = true }
+syn_cyan = { color = "#7dcfff", blend = true }
+syn_orange = { color = "#ff9e64", blend = true }
+
 [templates.niri_rainbow]
 input_path = "~/.config/matugen/templates/niri-rainbow.json"
 output_path = "~/.cache/dms/niri-border-input.json"
 post_hook = "python3 ~/.config/matugen/scripts/niri-border-oklch.py"
+
+[templates.mitos_dms]
+input_path = "~/.config/matugen/templates/mitos-dms.toml"
+output_path = "~/.config/mitos/themes/dms.toml"
+
+[templates.fresh_dms]
+input_path = "~/.config/matugen/templates/fresh-dms.json"
+output_path = "~/.config/fresh/themes/dms.json"

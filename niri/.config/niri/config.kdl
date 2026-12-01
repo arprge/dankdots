@@ -23,9 +23,7 @@ layer-rule {
 }
 
 overview {
-    workspace-shadow {
-        off
-    }
+     workspace-shadow { off; }
 }
 
 hotkey-overlay {
@@ -89,7 +87,7 @@ animations {
                            mix(melt_hash(i + vec2(0.0, 1.0)), melt_hash(i + vec2(1.0, 1.0)), u.x), u.y);
             }
 
-            // remaining glass: thins from the window's own rounded edges
+            // thins from the window's own rounded edges
             float melt_height(vec2 px, vec2 size, float melt, float seed) {
                 vec2 q = abs(px - 0.5 * size) - 0.5 * size + 16.0;
                 float inside = -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 16.0);
@@ -167,6 +165,7 @@ animations {
     }
 }
 
+//window rules
 window-rule {
     match app-id=r#"^gnome-control-center$"#
     match app-id=r#"^pavucontrol$"#
@@ -234,12 +233,13 @@ window-rule {
 
 binds {
     Print { spawn "dms" "screenshot" "--no-notify"; }
+    
     Mod+MouseBack { focus-column-left; }
     Mod+MouseForward { focus-column-right; }
-    Mod+Ctrl+7 { set-column-width "87%"; }
-    Mod+Ctrl+8 { set-column-width "63%"; }
+    Mod+Ctrl+0 { set-column-width "87%"; }
     Mod+Ctrl+9 { set-column-width "50%"; }
-    Mod+Ctrl+0 { set-column-width "37%"; }
+    Mod+Ctrl+8 { set-column-width "63%"; }
+    Mod+Ctrl+7 { set-column-width "37%"; }
 }
 
 // Override DMS's generated keyboard layout settings.
@@ -271,6 +271,7 @@ layout {
         inactive-color "#434b48"
     }
     center-focused-column "never"
+    
     preset-column-widths {
         proportion 0.37
         proportion 0.5
@@ -278,6 +279,7 @@ layout {
         proportion 0.87
     }
     default-column-width { proportion 0.63; }
+    
     // By default focus ring and border are rendered as a solid background rectangle
     // behind windows. That is, they will show up through semitransparent windows.
     // This is because windows using client-side decorations can have an arbitrary shape.

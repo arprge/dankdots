@@ -1,0 +1,61 @@
+{
+  "version": 4,
+  "theme": "dms.json",
+  "auto_attach": false,
+  "editor": {
+    "animations": false,
+    "smooth_scroll": false,
+    "viewport_edge_fade": false,
+    "cursor_jump_animation": false,
+    "screensaver_enabled": false,
+    "auto_save_enabled": false,
+    "nerd_font_icons": true,
+    "use_terminal_bg": true,
+    "rainbow_indentation": true,
+    "auto_save_interval_secs": 10,
+    "auto_create_empty_buffer_on_last_buffer_close": false
+  },
+  "file_explorer": {
+    "width": "25%",
+    "follow_active_buffer": true
+  },
+  "languages": {
+    "ini": {
+      "extensions": [
+        "ini",
+        "cfg",
+        "properties",
+        "desktop",
+        "service",
+        "timer",
+        "socket",
+        "target",
+        "mount"
+      ],
+      "filenames": [
+        ".editorconfig"
+      ],
+      "grammar": "INI",
+      "comment_prefix": "#"
+    },
+    "conf": {
+      "extensions": [
+        "conf",
+        "cnf",
+        "rules",
+        "env"
+      ],
+      "filenames": [
+        "kitty.conf",
+        "config",
+        ".env",
+        ".env.local",
+        ".env.example"
+      ],
+      "grammar": "Dotfiles",
+      "textmate_grammar": "/home/nkaet/.config/fresh/grammars/dotfiles.sublime-syntax",
+      "comment_prefix": "#"
+    }
+  },
+  "open_last_workspace": true
+}

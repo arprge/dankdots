@@ -124,6 +124,48 @@ window-rule {
     }
 }
 
+// @id=wr_1796059136176836157 @name=com.mitchellh.ghostty
+window-rule {
+    match app-id="^com.mitchellh.ghostty$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+// @id=wr_1796065787791032857 @name=foot
+window-rule {
+    match app-id="^foot$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+// @id=wr_1796066839944338163 @name=rio
+window-rule {
+    match app-id="^rio$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+// @id=wr_1796069468160203261 @name=org.wezfurlong.wezterm
+window-rule {
+    match app-id="^org.wezfurlong.wezterm$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+// @id=wr_1796136152345700226 @name=zen
+window-rule {
+    match app-id="^zen$"
+    open-floating false
+}
+
 // @id=dms-window-opaque @name=DMS Window Opaque
 window-rule {
     match app-id="^(dev\\.duxlabs\\.shell|com\\.danklinux\\.dms)$"
