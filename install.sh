@@ -544,6 +544,7 @@ bootstrap_packages() {
   [[ "${INSTALL_NVIM:-false}" == true ]] && extra_pkgs+=(neovim)
   [[ "${INSTALL_MICRO:-false}" == true ]] && extra_pkgs+=(micro)
   local terra_pkgs=(starship yazi darkly)
+  [[ "${INSTALL_FRESH:-false}" == true ]] && terra_pkgs+=(fresh)
 
   if ! command -v dnf >/dev/null 2>&1; then
     warn "dnf not found; skipping automatic Fedora package installation"
@@ -893,6 +894,7 @@ prompt_editor_choices() {
 
   INSTALL_NVIM="$keep_nvim"
   INSTALL_MICRO="$keep_micro"
+  INSTALL_FRESH="$keep_fresh"
 
   local filtered=()
   local p
@@ -968,6 +970,7 @@ main() {
 
   INSTALL_NVIM=false
   INSTALL_MICRO=false
+  INSTALL_FRESH=false
   if [[ "$MODE" == "install" && "$is_full_install" == true ]]; then
     SELECTED_PACKAGES=("${packages[@]}")
     prompt_editor_choices
@@ -977,6 +980,7 @@ main() {
     for pkg_item in "${packages[@]}"; do
       [[ "$pkg_item" == "nvim" ]] && INSTALL_NVIM=true
       [[ "$pkg_item" == "micro" ]] && INSTALL_MICRO=true
+      [[ "$pkg_item" == "fresh" ]] && INSTALL_FRESH=true
     done
   fi
 

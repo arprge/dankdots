@@ -874,7 +874,7 @@
       "health": true
     }
   },
-  "matugenSpec": "dms",
+  "matugenSpec": "2025",
   "generateThemeAtStartup": false,
   "focusRingWidth": 1,
   "focusRingColor": "secondary",
@@ -1182,5 +1182,7 @@
       "enabled": true
     }
   ],
-  "screenCornersEnabled": false
+  "screenCornersEnabled": false,
+  "matugenTemplateGhostty": true,
+  "matugenTemplateWezterm": true
 }
