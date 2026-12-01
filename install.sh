@@ -74,7 +74,7 @@ discover_packages() {
     [[ -d "$dir" ]] || continue
     local name
     name="$(basename "$dir")"
-    [[ "$name" == ".git" ]] && continue
+    [[ "$name" == ".git" || "$name" == "archive" ]] && continue
     printf '%s\n' "$name"
   done | sort
 }
@@ -360,6 +360,9 @@ sync_template() {
 process_package() {
   local pkg="$1"
   local pkg_dir="${REPO_DIR}/${pkg}"
+  if [[ ! -d "$pkg_dir" && -d "${REPO_DIR}/archive/${pkg}" ]]; then
+    pkg_dir="${REPO_DIR}/archive/${pkg}"
+  fi
 
   if [[ ! -d "$pkg_dir" ]]; then
     err "Unknown package: $pkg"
@@ -533,11 +536,13 @@ bootstrap_packages() {
 
   local extra_pkgs=(
     dux-files dux-search
-    zsh kitty neovim mpv fastfetch cava
-    eza bat zoxide btop micro
+    zsh kitty mpv fastfetch cava
+    eza bat zoxide btop
     qt6ct adw-gtk3-theme papirus-icon-theme adwaita-sans-fonts
     curl unzip fontconfig
   )
+  [[ "${INSTALL_NVIM:-false}" == true ]] && extra_pkgs+=(neovim)
+  [[ "${INSTALL_MICRO:-false}" == true ]] && extra_pkgs+=(micro)
   local terra_pkgs=(starship yazi darkly)
 
   if ! command -v dnf >/dev/null 2>&1; then
@@ -824,7 +829,7 @@ bootstrap_zsh_deps() {
 check_tools() {
   section "Checking recommended tools"
   local tools=(
-    zsh starship kitty nvim mpv dms niri dfiles dsearch
+    zsh starship kitty ms fresh nvim mpv dms niri dfiles dsearch
     yazi fastfetch cava matugen eza bat zoxide btop micro
   )
   local missing=()
@@ -843,6 +848,67 @@ check_tools() {
     info "Missing tools: ${missing[*]}"
     info "Install them with your package manager (e.g., sudo dnf install ...)."
   fi
+}
+
+prompt_editor_choices() {
+  local modal_choice="1"
+  local quick_choice="1"
+
+  if [[ -t 0 ]]; then
+    section "Editor selection"
+    printf "  1) mitos (Helix fork) [default]\n"
+    printf "  2) nvim (archived LazyVim)\n"
+    printf "  3) both (mitos + nvim)\n"
+    printf "  4) none\n"
+    read -r -p "Main modal editor [1-4, default 1]: " modal_choice
+    modal_choice="${modal_choice:-1}"
+
+    printf "\n  1) fresh [default]\n"
+    printf "  2) micro\n"
+    printf "  3) both (fresh + micro)\n"
+    printf "  4) nano (leave system nano, skip micro & fresh)\n"
+    read -r -p "Quick terminal editor [1-4, default 1]: " quick_choice
+    quick_choice="${quick_choice:-1}"
+  fi
+
+  local keep_mitos=false
+  local keep_nvim=false
+  case "$modal_choice" in
+    1) keep_mitos=true ;;
+    2) keep_nvim=true ;;
+    3) keep_mitos=true; keep_nvim=true ;;
+    4) ;;
+    *) warn "Unknown choice '$modal_choice', defaulting to mitos"; keep_mitos=true ;;
+  esac
+
+  local keep_fresh=false
+  local keep_micro=false
+  case "$quick_choice" in
+    1) keep_fresh=true ;;
+    2) keep_micro=true ;;
+    3) keep_fresh=true; keep_micro=true ;;
+    4) ;;
+    *) warn "Unknown choice '$quick_choice', defaulting to fresh"; keep_fresh=true ;;
+  esac
+
+  INSTALL_NVIM="$keep_nvim"
+  INSTALL_MICRO="$keep_micro"
+
+  local filtered=()
+  local p
+  for p in "${SELECTED_PACKAGES[@]}"; do
+    case "$p" in
+      mitos) [[ "$keep_mitos" == true ]] && filtered+=("$p") ;;
+      nvim)  [[ "$keep_nvim" == true ]] && filtered+=("$p") ;;
+      fresh) [[ "$keep_fresh" == true ]] && filtered+=("$p") ;;
+      micro) [[ "$keep_micro" == true ]] && filtered+=("$p") ;;
+      *)     filtered+=("$p") ;;
+    esac
+  done
+  if [[ "$keep_nvim" == true && -d "${REPO_DIR}/archive/nvim" ]]; then
+    filtered+=("nvim")
+  fi
+  SELECTED_PACKAGES=("${filtered[@]}")
 }
 
 main() {
@@ -899,6 +965,20 @@ main() {
 
   local is_full_install=false
   (( ${#REQUESTED_PACKAGES[@]} == 0 )) && is_full_install=true
+
+  INSTALL_NVIM=false
+  INSTALL_MICRO=false
+  if [[ "$MODE" == "install" && "$is_full_install" == true ]]; then
+    SELECTED_PACKAGES=("${packages[@]}")
+    prompt_editor_choices
+    packages=("${SELECTED_PACKAGES[@]}")
+  else
+    local pkg_item
+    for pkg_item in "${packages[@]}"; do
+      [[ "$pkg_item" == "nvim" ]] && INSTALL_NVIM=true
+      [[ "$pkg_item" == "micro" ]] && INSTALL_MICRO=true
+    done
+  fi
 
   local has_dux=false
   local has_desktop=false
