@@ -20,3 +20,18 @@ select = "underline"
 
 [editor.indent-guides]
 render = true
+
+# keybinds
+[keys.normal]
+C-s = ":w"
+
+[keys.normal.space]
+m = ":sh mdterm %{buffer_name}"
+
+[keys.insert]
+A-z = "normal_mode"
+C-s = ["normal_mode", "commit_undo_checkpoint", ":w"]
+
+[keys.select]
+A-z = "normal_mode"
+C-s = ["normal_mode", ":w"]

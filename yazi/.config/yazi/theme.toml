@@ -1,32 +1,10 @@
-# Yazi theme overrides.
-#
-# Two things are added on top of yazi's built-in defaults:
-#   1. Image files are colored ANSI "lightblue" instead of the default "yellow".
-#   2. Extra icons (see [icon] at the bottom) for home directories and a few
-#      file types that the bundled nvim-web-devicons set doesn't cover.
-# Everything else is intentionally left to yazi's built-in defaults, which use
-# ANSI color *names* ("cyan", "blue", ...).
-# Those names resolve to kitty's 16-color palette, and kitty's palette is
-# regenerated from the wallpaper by DMS/matugen (~/.config/kitty/dank-theme.conf).
-# So: the whole UI keeps following matugen, and so does the image color below.
-#
-# NOTE: [filetype].rules is NOT merged with the defaults -- assigning `rules`
-# replaces the entire default list (yazi's Filetype struct has no
-# prepend_rules/append_rules, unlike [icon]). The complete default list is
-# therefore reproduced below, with only the image rule changed.
-#
-# To use a different accent, swap "cyan" on the image rule for any of:
-#   black color0  red color1    green color2   yellow color3
-#   blue  color4  magenta color5 cyan color6   white* color7
-#   light* color8-15  (lightgreen, lightcyan, lightyellow, ...)  gray / darkgray
-# (*"white" and the "light*" names do not exist as base names here; valid
-#  names are the 17 listed in yazi's docs: black, white, red, lightred, green,
-#  lightgreen, yellow, lightyellow, blue, lightblue, magenta, lightmagenta,
-#  cyan, lightcyan, gray, darkgray, reset.)
+# Yazi theme overrides: image files use ANSI "lightblue" (matugen/kitty palette),
+# plus extra Nerd Font icons in [icon]. [filetype].rules replaces yazi's
+# defaults, so the full default list is kept below.
 
 [filetype]
 rules = [
-	# Image  -
+	# Image
 	{ mime = "**/image/*", fg = "lightblue" },
 	# Media
 	{ mime = "**/{audio,video}/*", fg = "magenta" },
@@ -34,95 +12,192 @@ rules = [
 	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "red" },
 	# Document
 	{ mime = "**/application/{pdf,doc,docx,rtf,pptx}", fg = "cyan" },
-	# Virtual file system (default is "gray" in dark mode, "darkgray" in light mode;
-	# rules can't be conditional on light/dark, so "gray" is kept here)
+	# Virtual file system
 	{ mime = "vfs/{absent,stale}", fg = "gray" },
 	# Special file
 	{ url = "*", is = "orphan", bg = "red" },
-	{ url = "*", is = "exec"  , fg = "green" },
+	{ url = "*", is = "exec", fg = "green" },
 	# Dummy file
 	{ url = "*", is = "dummy", bg = "red" },
 	{ url = "*/", is = "dummy", bg = "red" },
 	# Fallback
-	{ url = "*/", fg = "blue" }
+	{ url = "*/", fg = "blue" },
 ]
 
-# Extra icons, appended to yazi's built-in nvim-web-devicons set.
-# `append_*` never overrides an existing built-in entry, so these only fill
-# gaps. Icon colors are either Nerd Font brand colors or ANSI names so the
-# home-directory icons keep following the matugen palette.
+# Extra icons appended to yazi's built-in set (brand hex or ANSI colors).
 [icon]
-# Directories (matched by exact name; `append_dirs` leaves built-ins intact).
 append_dirs = [
-	# Personal folders on this machine
-	{ name = "Projects", text = "󰉋", fg = "#00bcd4" },
+	# Personal folders
+	{ name = "Projects", text = "", fg = "#4dd0e1" },
 	{ name = "Books", text = "󰂺", fg = "#e5a50a" },
-	{ name = "Games", text = "󰊗", fg = "#9b59b6" },
-	{ name = "Templates", text = "󰉋", fg = "#4caf50" },
-	{ name = "Appimage", text = "󰏗", fg = "#9f0500" },
-	{ name = "IdeaProjects", text = "", fg = "#cc3e44" },
+	{ name = "Games", text = "󰊗", fg = "#b48ead" },
+	{ name = "Templates", text = "󰉋", fg = "green" },
+	{ name = "Appimage", text = "󰏗", fg = "#e05252" },
+	{ name = "IdeaProjects", text = "", fg = "#fe315d" },
 
-	# Tool / dotfile directories
-	{ name = ".cache", text = "󰃨", fg = "#9e9e9e" },
-	{ name = ".local", text = "󰉋", fg = "#00bcd4" },
-	{ name = ".var", text = "󰉋", fg = "#9e9e9e" },
-	{ name = ".ssh", text = "󰌆", fg = "#cbcb41" },
-	{ name = ".gnupg", text = "󰌆", fg = "#529b34" },
-	{ name = ".pki", text = "󰌆", fg = "#cbcb41" },
+	# System & dotfile directories
+	{ name = ".cache", text = "󰃨", fg = "gray" },
+	{ name = ".local", text = "󱂵", fg = "#4dd0e1" },
+	{ name = ".var", text = "󰏖", fg = "gray" },
+	{ name = ".ssh", text = "", fg = "#e5c07b" },
+	{ name = ".gnupg", text = "󰦝", fg = "green" },
+	{ name = ".pki", text = "󰄤", fg = "#e5c07b" },
+	{ name = ".themes", text = "󰸌", fg = "#f48fb1" },
+	{ name = ".oh-my-zsh", text = "󰆍", fg = "#7ec699" },
+
+	# Languages, runtimes & dev tools
 	{ name = ".cargo", text = "󱘗", fg = "#dea584" },
-	{ name = ".gradle", text = "", fg = "#005f87" },
-	{ name = ".java", text = "󰬷", fg = "#cc3e44" },
-	{ name = ".jdks", text = "󰬷", fg = "#cc3e44" },
+	{ name = ".gradle", text = "", fg = "#1ba8cb" },
+	{ name = ".java", text = "󰬷", fg = "#f89820" },
+	{ name = ".jdks", text = "󰬷", fg = "#f89820" },
 	{ name = ".bun", text = "", fg = "#eadcd1" },
 	{ name = ".dotnet", text = "󰪮", fg = "#512bd4" },
-	{ name = ".themes", text = "󰸌", fg = "#f48fb1" },
-	{ name = ".steam", text = "󰓓", fg = "#66c0f4" },
-	{ name = ".vscode", text = "󰨞", fg = "#007acc" },
-	{ name = ".oh-my-zsh", text = "󰆍", fg = "#89e051" },
+	{ name = "go", text = "󰟓", fg = "#00add8" },
+	{ name = ".jupyter", text = "", fg = "#f37626" },
+	{ name = ".ipython", text = "󰌠", fg = "#ffbc03" },
+	{ name = ".npm", text = "", fg = "#cb3837" },
 	{ name = ".streamlit", text = "󰄨", fg = "#ff4b4b" },
-	{ name = ".onscripter", text = "󰊗", fg = "#9b59b6" },
+	{ name = ".vscode", text = "󰨞", fg = "#007acc" },
+	{ name = ".vscode-shared", text = "󰨞", fg = "#007acc" },
+	{ name = "Code", text = "󰨞", fg = "#007acc" },
+	{ name = "JetBrains", text = "", fg = "#fe315d" },
+	{ name = "gh", text = "", fg = "#e6edf3" },
+	{ name = "lazygit", text = "󰊢", fg = "#f1502f" },
+	{ name = "jgit", text = "󰊢", fg = "#f1502f" },
+	{ name = "Electron", text = "󱀤", fg = "#9feaf9" },
 
-	# AI assistant directories
-	{ name = ".agents", text = "󰚩", fg = "#a172ff" },
-	{ name = ".claude", text = "󰚩", fg = "#d97757" },
-	{ name = ".codex", text = "󰚩", fg = "#10a37f" },
-	{ name = ".opencode", text = "󰚩", fg = "#7aa2f7" },
-	{ name = ".continue", text = "󰚩", fg = "#a172ff" },
-	{ name = ".copilot", text = "󰚩", fg = "#8957e5" },
-	{ name = ".junie", text = "󰚩", fg = "#a172ff" },
-	{ name = ".gemini", text = "󰚩", fg = "#4285f4" },
+	# AI assistants
+	{ name = ".agents", text = "", fg = "#a172ff" },
+	{ name = ".claude", text = "", fg = "#d97757" },
+	{ name = ".codex", text = "", fg = "#10a37f" },
+	{ name = ".opencode", text = "", fg = "#7aa2f7" },
+	{ name = "opencode", text = "", fg = "#7aa2f7" },
+	{ name = ".continue", text = "", fg = "#a172ff" },
+	{ name = ".copilot", text = "", fg = "#8957e5" },
+	{ name = "github-copilot", text = "", fg = "#8957e5" },
+	{ name = ".junie", text = "", fg = "#21d789" },
+	{ name = ".gemini", text = "󰫢", fg = "#4285f4" },
+	{ name = "antigravity", text = "󱓞", fg = "#4285f4" },
+
+	# Editors
+	{ name = "nvim", text = "", fg = "#57a143" },
+	{ name = "helix", text = "", fg = "#a172ff" },
+	{ name = "mitos", text = "", fg = "#a172ff" },
+	{ name = "micro", text = "󰏫", fg = "#4c8eda" },
+	{ name = "fresh", text = "󰌪", fg = "#4caf50" },
+
+	# Terminals, shells & file manager
+	{ name = "yazi", text = "󰇥", fg = "#e5a50a" },
+	{ name = "fish", text = "󰈺", fg = "#d96b43" },
+	{ name = "kitty", text = "󰄛", fg = "#c98a63" },
+	{ name = "ghostty", text = "󰊠", fg = "#7aa2f7" },
+	{ name = "foot", text = "󰽒", fg = "#9e9e9e" },
+	{ name = "wezterm", text = "󰆍", fg = "#4e49ee" },
+	{ name = "rio", text = "󰆍", fg = "#e06c75" },
+
+	# Desktop, Wayland & theming
+	{ name = "niri", text = "󰈸", fg = "#e06c75" },
+	{ name = "niri-calendar-todo", text = "󰈸", fg = "#e06c75" },
+	{ name = "quickshell", text = "󱂬", fg = "#7aa2f7" },
+	{ name = "dms", text = "󰻀", fg = "#7aa2f7" },
+	{ name = "dsearch", text = "󰍉", fg = "#7aa2f7" },
+	{ name = "dfiles", text = "󰉓", fg = "#7aa2f7" },
+	{ name = "umbriel", text = "", fg = "#b48ead" },
+	{ name = "mango", text = "", fg = "#e5a50a" },
+	{ name = "Sidra", text = "󰆪", fg = "#b83b3b" },
+	{ name = "matugen", text = "󰏘", fg = "#f48fb1" },
+	{ name = "gtk-3.0", text = "󰏘", fg = "#4a90d9" },
+	{ name = "gtk-4.0", text = "󰏘", fg = "#4a90d9" },
+	{ name = "qt5ct", text = "", fg = "#41cd52" },
+	{ name = "qt6ct", text = "", fg = "#41cd52" },
+	{ name = "kdeconnect", text = "", fg = "#1d99f3" },
+	{ name = "gnome-shell", text = "", fg = "#4a86cf" },
+
+	# Browsers, media, utilities & games
+	{ name = "mozilla", text = "󰈹", fg = "#ff7139" },
+	{ name = "zen", text = "󰈹", fg = "#f76f53" },
+	{ name = "google-chrome-for-testing", text = "󰊯", fg = "#4285f4" },
+	{ name = "epiphany", text = "󰖟", fg = "#4a86cf" },
+	{ name = "nautilus", text = "󰉋", fg = "#4a86cf" },
+	{ name = "evolution", text = "󰇮", fg = "#4a86cf" },
+	{ name = "equibop", text = "", fg = "#5865f2" },
+	{ name = "mpv", text = "", fg = "#9b59b6" },
+	{ name = "cava", text = "󰺢", fg = "#c678dd" },
+	{ name = "pulse", text = "󰕾", fg = "#00bcd4" },
+	{ name = "qimgv", text = "󰋹", fg = "#00bcd4" },
+	{ name = "qView", text = "󰹉", fg = "#00bcd4" },
+	{ name = "qalculate", text = "󰃬", fg = "#e5a50a" },
+	{ name = "btop", text = "", fg = "#c94c4c" },
+	{ name = "fastfetch", text = "󱐋", fg = "#61afef" },
+	{ name = "tealdeer", text = "󰗚", fg = "#e5a50a" },
+	{ name = "matplotlib", text = "󰄪", fg = "#3776ab" },
+	{ name = "anits", text = "", fg = "#e06c75" },
+	{ name = ".steam", text = "󰓓", fg = "#66c0f4" },
+	{ name = ".onscripter", text = "󰊗", fg = "#b48ead" },
+
+	# Low-level system config
+	{ name = "systemd", text = "󰒓", fg = "gray" },
+	{ name = "fontconfig", text = "󰒓", fg = "gray" },
+	{ name = "autostart", text = "󰒓", fg = "gray" },
+	{ name = "environment.d", text = "󰒓", fg = "gray" },
+	{ name = "user-tmpfiles.d", text = "󰒓", fg = "gray" },
+	{ name = "xdg-desktop-portal", text = "󰒓", fg = "gray" },
+	{ name = "dconf", text = "󰒓", fg = "gray" },
+	{ name = "ibus", text = "󰒓", fg = "gray" },
+	{ name = "procps", text = "󰒓", fg = "gray" },
 ]
 
 # Specific file names that deserve a nicer icon than their extension.
 append_files = [
+	# Language & package lockfiles
 	{ name = "Cargo.toml", text = "󱘗", fg = "#dea584" },
 	{ name = "Cargo.lock", text = "󱘗", fg = "#dea584" },
 	{ name = "rust-toolchain.toml", text = "󱘗", fg = "#dea584" },
 	{ name = "pyproject.toml", text = "󰌠", fg = "#ffbc03" },
 	{ name = "requirements.txt", text = "󰌠", fg = "#ffbc03" },
-	{ name = "Justfile", text = "", fg = "#6d8086" },
+	{ name = "uv.lock", text = "󰌠", fg = "#de5fe9" },
+	{ name = "bun.lock", text = "", fg = "#eadcd1" },
+	{ name = "bun.lockb", text = "", fg = "#eadcd1" },
+	{ name = "package-lock.json", text = "", fg = "#cb3837" },
+	{ name = "pnpm-lock.yaml", text = "", fg = "#f69220" },
 	{ name = "flake.nix", text = "󱄅", fg = "#7ebae4" },
 	{ name = "flake.lock", text = "󱄅", fg = "#7ebae4" },
+	{ name = "Justfile", text = "", fg = "#6d8086" },
+
+	# Shell, git & environment
 	{ name = ".gitkeep", text = "󰊢", fg = "#00bcd4" },
-	{ name = ".env.local", text = "", fg = "#faf743" },
-	{ name = ".envrc", text = "", fg = "#faf743" },
-	{ name = ".zsh_history", text = "󰆍", fg = "#89e051" },
-	{ name = "AGENTS.md", text = "󰚩", fg = "#a172ff" },
-	{ name = "CLAUDE.md", text = "󰚩", fg = "#d97757" },
+	{ name = ".env.local", text = "", fg = "#e5c07b" },
+	{ name = ".envrc", text = "", fg = "#e5c07b" },
+	{ name = ".bash_history", text = "󰆍", fg = "#7ec699" },
+	{ name = ".zsh_history", text = "󰆍", fg = "#7ec699" },
+	{ name = "starship.toml", text = "󱓞", fg = "#dd0b78" },
+	{ name = ".Xresources", text = "", fg = "#9e9e9e" },
+
+	# AI assistant configs
+	{ name = "AGENTS.md", text = "", fg = "#a172ff" },
+	{ name = "CLAUDE.md", text = "", fg = "#d97757" },
+	{ name = ".claude.json", text = "", fg = "#d97757" },
+	{ name = "GEMINI.md", text = "󰫢", fg = "#4285f4" },
 ]
 
 # Extensions missing from the built-in set (e.g. Linux packaging formats).
 append_exts = [
-	{ name = "appimage", text = "󰏗", fg = "#9f0500" },
-	{ name = "deb", text = "󰣚", fg = "#a80030" },
-	{ name = "rpm", text = "", fg = "#ee0000" },
+	{ name = "appimage", text = "󰏗", fg = "#e05252" },
+	{ name = "deb", text = "󰣚", fg = "#d70a53" },
+	{ name = "rpm", text = "", fg = "#e05252" },
 	{ name = "pkg", text = "󰏓", fg = "#eca517" },
-	{ name = "mpkg", text = "󰏗", fg = "#9f0500" },
+	{ name = "mpkg", text = "󰏗", fg = "#e05252" },
 	{ name = "flatpak", text = "󰏗", fg = "#4a90d9" },
 	{ name = "flatpakref", text = "󰏗", fg = "#4a90d9" },
 	{ name = "snap", text = "󰏗", fg = "#82bea0" },
 	{ name = "nupkg", text = "󰪮", fg = "#512bd4" },
 	{ name = "msix", text = "󰪮", fg = "#512bd4" },
 	{ name = "squashfs", text = "󰀼", fg = "#eca517" },
+
+	# Systemd units
+	{ name = "service", text = "󰒓", fg = "gray" },
+	{ name = "timer", text = "󰒓", fg = "gray" },
+	{ name = "target", text = "󰒓", fg = "gray" },
+	{ name = "socket", text = "󰒓", fg = "gray" },
 ]
 

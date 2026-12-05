@@ -80,7 +80,7 @@ window-rule {
 window-rule {
     match app-id="^ai.storyteller.wordcraft$"
     default-column-width { fixed 975; }
-    scroll-factor 2.00
+    scroll-factor 1.85
 }
 
 // @id=wr_1794234111447608045 @name=dev.zed.Zed

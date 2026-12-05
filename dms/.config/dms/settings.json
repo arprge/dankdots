@@ -42,7 +42,7 @@
   "blurBorderColor": "primary",
   "blurBorderCustomColor": "#212121",
   "blurWallpaperOnOverview": true,
-  "systemTrayIconTintMode": "secondary",
+  "systemTrayIconTintMode": "monochrome",
   "systemTrayIconTintSaturation": 60,
   "systemTrayIconTintStrength": 130,
   "audioVisualizerEnabled": false,
@@ -238,7 +238,12 @@
         }
       ],
       "rightWidgets": [
-        "systemTray",
+        {
+          "id": "systemTray",
+          "enabled": true,
+          "trayMaxVisibleItems": 4,
+          "trayUseInlineExpansion": true
+        },
         "notificationButton",
         {
           "id": "separator",
@@ -263,7 +268,25 @@
           "showBatteryPowerDischarging": false,
           "batteryStyle": "solid",
           "showBatteryPercent": true,
-          "background": false
+          "background": false,
+          "batteryDirection": "horizontal",
+          "batterySeparator": "gap",
+          "batteryDevices": [
+            {
+              "id": "system",
+              "on": true,
+              "lowOnly": false
+            },
+            {
+              "id": "17:Alan's Buds3 Pro:0",
+              "on": false,
+              "icon": true,
+              "percent": true,
+              "lowOnly": false,
+              "name": "Alan's Buds3 Pro",
+              "iconName": "headset_mic"
+            }
+          ]
         },
         {
           "id": "controlCenterButton",
@@ -277,14 +300,14 @@
       "barLengthPadding": 12,
       "bottomGap": 0,
       "attachToScreenEdge": true,
-      "transparency": 0.86,
+      "transparency": 0.89,
       "widgetTransparency": 0.81,
       "squareCorners": false,
       "noBackground": false,
       "maximizeWidgetIcons": false,
       "maximizeWidgetText": false,
       "widgetPadding": 7,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "gothCornersEnabled": true,
       "gothCornerRadiusOverride": false,
       "gothCornerRadiusValue": 12,
@@ -440,7 +463,7 @@
       "maximizeWidgetIcons": false,
       "maximizeWidgetText": false,
       "widgetPadding": 7,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "gothCornersEnabled": false,
       "gothCornerRadiusOverride": false,
       "gothCornerRadiusValue": 12,
@@ -545,7 +568,7 @@
   "frameThickness": 6,
   "frameRounding": 14,
   "frameBarSize": 26,
-  "configVersion": 49,
+  "configVersion": 50,
   "lockScreenWidgetInstances": [
     {
       "id": "lock_clock",
@@ -1184,5 +1207,16 @@
   ],
   "screenCornersEnabled": false,
   "matugenTemplateGhostty": true,
-  "matugenTemplateWezterm": true
+  "matugenTemplateWezterm": true,
+  "batteryPopoutColor": "primary",
+  "batteryPopoutCompact": false,
+  "batteryPopoutStyle": "card",
+  "batteryPopoutDetailsLayout": "grid",
+  "batteryPopoutDetails": [
+    "health",
+    "capacity",
+    "power"
+  ],
+  "batteryPopoutPowerStyle": "circle",
+  "batteryPopoutDevicesLayout": "bars"
 }

@@ -133,8 +133,8 @@ else
   export EDITOR='ms'
 fi
 
-export EDITOR='fresh --minimal'
-export VISUAL='ms'
+export EDITOR='ms'
+export VISUAL='fresh'
 
 # Compilation flags
 # export ARCHFLAGS="-arch $(uname -m)"
