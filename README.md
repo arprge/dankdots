@@ -26,7 +26,8 @@ Built on top of [niri](https://github.com/YaLTeR/niri) and [dux-shell](https://d
 - **Dynamic rainbow focus-ring**: wallpaper-matched Niri `focus-ring` and `border` gradients (`dms/rainbow.kdl`) generated on theme changes via `matugen` (`niri-border-oklch.py`) using perceptual OKLCH math and a `35°–55°` analogous hue arc ([details](niri-oklch-border-changes.md))
 - **Shell & theming extras**: tuned DMS layout and keybinds, `gruvboxMulti` theme, `materialPlayer` & `screenCaptureToolbar` plugins, `dfiles` as the XDG file-picker portal, Darkly Qt/GTK setup, and a custom `matugen` template for `micro`
 - **Terminal & shell**: Kitty with cursor trail and powerline tabs, Zsh + customized Starship prompt, custom Fastfetch logo, Yazi with `smart-enter` plugin
-- **Editors & media**: LazyVim (`nvim`), `micro`, `zed`, and `mpv` configured with `modernz`, `thumbfast`, and `mpv-anilist-updater`
+- **Editors & media**: Fresh & Mitos (Helix fork) with custom dotfiles highlighting, plus LazyVim (`nvim`), `micro`, `zed`, and `mpv` configured with `modernz`, `thumbfast`, and `mpv-anilist-updater`
+- **Custom syntax highlighting for dotfiles**: a hand-written TextMate grammar (`fresh/.config/fresh/grammars/dotfiles.sublime-syntax`) and a Mitos tree-sitter query (`mitos/.config/mitos/runtime/queries/conf/highlights.scm`) colorize `.conf`/`.cfg`, `.env`, and other config-style files — comments, `[sections]`, keys/values, booleans, hex colors, numbers, keybinds, paths, and URLs — wired up via Fresh's `config.json` and Mitos's `languages.toml` (`conf`, `ini`, `hyprlang`)
 - **Shared Proton for gaming**: optional `Proton-CachyOS Latest` installed once into Steam's `compatibilitytools.d` so both Steam and Lutris (via `umu`) share the same runner, with `.protonplus` metadata for ProtonPlus updates (prompted on normal install, automatic with `--me`)
 - **Fonts & wallpapers**: bundled UI fonts (`Oxanium`, `Bodoni Moda`, `Roboto Flex`), `GoogleSansCode Nerd Font`, and curated wallpapers
 
@@ -65,6 +66,6 @@ cd ~/dankdots
 
 ## Packages
 
-`niri` · `dms` · `desktop` (`dsearch`, `dfiles`, `xdg-desktop-portal`) · `kitty` · `zsh` · `starship` · `nvim` · `micro` · `zed` · `yazi` · `fastfetch` · `btop` · `cava` · `mpv` · `matugen` · `theme` (GTK 3/4, Qt5ct/Qt6ct, Darkly) · `fonts` · `wallpapers` · `git` *(opt-in via `--me`)*
+`niri` · `dms` · `desktop` (`dsearch`, `dfiles`, `xdg-desktop-portal`) · `kitty` · `zsh` · `starship` · `mitos` / `nvim`· `fresh` / `micro` · `zed` · `yazi` · `fastfetch` · `btop` · `cava` · `mpv` · `matugen` · `theme` (GTK 3/4, Qt5ct/Qt6ct, Darkly) · `fonts` · `wallpapers` · `git` *(opt-in via `--me`)*
 
 <sub>niri · dux shell · matugen · kitty · neovim · micro · yazi · adw-gtk3 · darkly · MIT license</sub>
