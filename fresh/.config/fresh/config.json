@@ -53,7 +53,7 @@
         ".env.example"
       ],
       "grammar": "Dotfiles",
-      "textmate_grammar": "/home/nkaet/.config/fresh/grammars/dotfiles.sublime-syntax",
+      "textmate_grammar": "@HOME@/.config/fresh/grammars/dotfiles.sublime-syntax",
       "comment_prefix": "#"
     }
   },
