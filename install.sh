@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# $DANKDOTS_DIR overrides the checkout location (default: this script's dir).
+REPO_DIR="${DANKDOTS_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)}"
 BACKUP_ROOT="${HOME}/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 DRY_RUN=false
+VERBOSE=false
 NO_BACKUP=false
 SKIP_DEPS=false
 PERSONAL=false
 MODE="install"
 REQUESTED_PACKAGES=()
+SELECTED_PACKAGES=()
+INSTALL_NVIM=false
+INSTALL_MICRO=false
+INSTALL_FRESH=false
 
 # Personal packages: skipped by default so anyone can run `./install.sh` safely.
 # Included automatically with `./install.sh --me` (or `--personal`).
@@ -19,36 +25,91 @@ PERSONAL_PACKAGES=(git)
 # symlinked, so absolute home paths work for whoever installs the dots.
 HOME_PLACEHOLDER="@HOME@"
 
-# Colors (disabled if stdout is not a tty)
-if [[ -t 1 ]]; then
-  RED='\033[0;31m'
-  GREEN='\033[0;32m'
-  YELLOW='\033[0;33m'
-  BLUE='\033[0;34m'
-  CYAN='\033[0;36m'
-  BOLD='\033[1m'
-  RESET='\033[0m'
+# Colors (disabled when not a tty, or with NO_COLOR / TERM=dumb)
+if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
+  RED=$'\033[0;31m'
+  GREEN=$'\033[0;32m'
+  YELLOW=$'\033[0;33m'
+  BLUE=$'\033[0;34m'
+  CYAN=$'\033[0;36m'
+  BOLD=$'\033[1m'
+  RESET=$'\033[0m'
 else
   RED='' GREEN='' YELLOW='' BLUE='' CYAN='' BOLD='' RESET=''
 fi
 
-info()    { printf "${BLUE}[info]${RESET} %s\n" "$*"; }
-ok()      { printf "${GREEN}[ok]${RESET}   %s\n" "$*"; }
-warn()    { printf "${YELLOW}[warn]${RESET} %s\n" "$*"; }
-err()     { printf "${RED}[err]${RESET}  %s\n" "$*" >&2; }
-section() { printf "\n${BOLD}${CYAN}==> %s${RESET}\n" "$*"; }
+info()    { printf '%s %s\n' "${BLUE}[info]${RESET}" "$*"; }
+ok()      { printf '%s   %s\n' "${GREEN}[ok]${RESET}" "$*"; }
+warn()    { printf '%s %s\n' "${YELLOW}[warn]${RESET}" "$*"; }
+err()     { printf '%s  %s\n' "${RED}[err]${RESET}" "$*" >&2; }
+section() { printf '\n%s==> %s%s\n' "${BOLD}${CYAN}" "$*" "${RESET}"; }
+
+has_cmd() { command -v "$1" >/dev/null 2>&1; }
+
+die() {
+  err "$*"
+  exit 1
+}
+
+# Every mutating command goes through run() so --dry-run and --verbose
+# share one chokepoint: dry-run prints instead of executing, verbose
+# prints and executes. Returns the command's exit status.
+run() {
+  if [[ "$DRY_RUN" == true || "$VERBOSE" == true ]]; then
+    printf '   $ %s\n' "$*"
+  fi
+  if [[ "$DRY_RUN" == true ]]; then
+    return 0
+  fi
+  "$@"
+}
+
+# Temp files/dirs registered here are removed on exit, however we leave.
+TMP_PATHS=()
+register_tmp() { TMP_PATHS+=("$1"); }
+cleanup_tmp() {
+  if (( ${#TMP_PATHS[@]} > 0 )); then
+    rm -rf -- "${TMP_PATHS[@]}"
+  fi
+}
+trap cleanup_tmp EXIT
+
+# True when $1 is a symlink pointing at $2.
+is_link_to() {
+  local link="$1" target="$2"
+  [[ -L "$link" ]] || return 1
+  [[ "$(readlink -f -- "$link" 2>/dev/null || true)" == "$(readlink -f -- "$target")" ]]
+}
+
+# Print file $3 with every literal occurrence of $1 replaced by $2.
+# Literal (awk index/substr), so $HOME needs no sed-regex escaping.
+replace_literal() {
+  FROM="$1" TO="$2" awk '
+    BEGIN { from = ENVIRON["FROM"]; to = ENVIRON["TO"] }
+    {
+      line = $0; out = ""
+      while ((i = index(line, from)) > 0) {
+        out = out substr(line, 1, i - 1) to
+        line = substr(line, i + length(from))
+      }
+      print out line
+    }' "$3"
+}
 
 usage() {
+  local prog
+  prog="$(basename -- "$0")"
   cat <<EOF
-Usage: $(basename "$0") [OPTIONS] [PACKAGE...]
+Usage: $prog [OPTIONS] [PACKAGE...]
 
 Install, unlink, or sync dankdots (Fedora + Niri + Dux shell).
-Running ./$(basename "$0") with no arguments installs the full Dux shell stack
+Running ./$prog with no arguments installs the full Dux shell stack
 and links all desktop/shell configs (skipping personal identity configs like git).
 
 Options:
       --me, --personal  Include personal configs (git) and gaming apps (Lutris, ProtonPlus)
   -n, --dry-run         Preview changes without modifying anything
+  -v, --verbose         Print each command before running it
   -l, --list            List available packages and exit
       --no-backup       Replace existing files without backing them up
       --skip-deps       Skip system packages, Oh My Zsh, and app installation
@@ -58,35 +119,31 @@ Options:
   -h, --help            Show this help message
 
 Examples:
-  ./$(basename "$0")                # Full Dux shell setup for anyone on Fedora
-  ./$(basename "$0") --me           # Full setup + personal git config & gaming apps
-  ./$(basename "$0") --dry-run      # Preview full install
-  ./$(basename "$0") zsh kitty niri # Install only zsh, kitty, and niri
-  ./$(basename "$0") --unlink nvim  # Remove nvim symlinks
-  ./$(basename "$0") --uninstall    # Remove linked configs and restore latest backup
-  ./$(basename "$0") --sync         # Pull live changes from \$HOME into repo
+  ./$prog                # Full Dux shell setup for anyone on Fedora
+  ./$prog --me           # Full setup + personal git config & gaming apps
+  ./$prog --dry-run      # Preview full install
+  ./$prog zsh kitty niri # Install only zsh, kitty, and niri
+  ./$prog --unlink nvim  # Remove nvim symlinks
+  ./$prog --uninstall    # Remove linked configs and restore latest backup
+  ./$prog --sync         # Pull live changes from \$HOME into repo
 EOF
 }
 
 discover_packages() {
-  local dir
+  local dir name
   for dir in "$REPO_DIR"/*/; do
     [[ -d "$dir" ]] || continue
-    local name
-    name="$(basename "$dir")"
+    name="$(basename -- "$dir")"
     [[ "$name" == ".git" || "$name" == "archive" ]] && continue
     printf '%s\n' "$name"
   done | sort
 }
 
 is_personal_package() {
-  local pkg="$1"
-  local p
-
+  local pkg="$1" p
   for p in "${PERSONAL_PACKAGES[@]}"; do
     [[ "$pkg" == "$p" ]] && return 0
   done
-
   return 1
 }
 
@@ -94,27 +151,18 @@ is_template_file() {
   grep -qIF -- "$HOME_PLACEHOLDER" "$1" 2>/dev/null
 }
 
-# Substitute the placeholder using a literal (not regex) pattern match.
+# Substitute @HOME@ with $HOME when installing a template file.
 render_template() {
-  local src="$1"
-  local escaped_home
-
-  escaped_home="$(printf '%s' "$HOME" | sed -e 's/[\\|&]/\\&/g')"
-  sed "s|$HOME_PLACEHOLDER|${escaped_home}|g" -- "$src"
+  replace_literal "$HOME_PLACEHOLDER" "$HOME" "$1"
 }
 
 # Reverse substitution, used by --sync so live files do not bake in $HOME.
 unrender_template() {
-  local src="$1"
-  local escaped_home
-
-  escaped_home="$(printf '%s' "$HOME" | sed -e 's/[\\|&]/\\&/g')"
-  sed "s|${escaped_home}|$HOME_PLACEHOLDER|g" -- "$src"
+  replace_literal "$HOME" "$HOME_PLACEHOLDER" "$1"
 }
 
 list_packages() {
   local pkg
-
   while IFS= read -r pkg; do
     if is_personal_package "$pkg"; then
       printf '%s (opt-in)\n' "$pkg"
@@ -124,14 +172,11 @@ list_packages() {
   done < <(discover_packages)
 }
 
+# All packages except the personal ones skipped by a default install.
 default_packages() {
   local pkg
-
   while IFS= read -r pkg; do
-    if is_personal_package "$pkg"; then
-      continue
-    fi
-    printf '%s\n' "$pkg"
+    is_personal_package "$pkg" || printf '%s\n' "$pkg"
   done < <(discover_packages)
 }
 
@@ -141,90 +186,62 @@ backup_target() {
   local backup_path="${BACKUP_ROOT}/${rel}"
 
   if [[ "$NO_BACKUP" == true ]]; then
-    if [[ "$DRY_RUN" == true ]]; then
-      info "[dry-run] would remove existing $target"
-    else
-      rm -rf -- "$target"
-    fi
-    return
+    run rm -rf -- "$target"
+    return 0
   fi
 
-  if [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] would back up $target -> $backup_path"
-  else
-    mkdir -p -- "$(dirname -- "$backup_path")"
-    mv -- "$target" "$backup_path"
+  run mkdir -p -- "$(dirname -- "$backup_path")"
+  run mv -- "$target" "$backup_path"
+  if [[ "$DRY_RUN" == false ]]; then
     warn "backed up $target -> $backup_path"
   fi
 }
 
 link_file() {
-  local src="$1"
-  local dst="$2"
+  local src="$1" dst="$2"
 
-  if [[ -L "$dst" ]]; then
-    local current
-    current="$(readlink -f -- "$dst" 2>/dev/null || true)"
-    local expected
-    expected="$(readlink -f -- "$src")"
-    if [[ "$current" == "$expected" ]]; then
-      ok "already linked: $dst"
-      return
-    fi
-    # Symlink points elsewhere; replace it
-    backup_target "$dst"
-  elif [[ -e "$dst" ]]; then
+  if is_link_to "$dst" "$src"; then
+    ok "already linked: $dst"
+    return
+  fi
+  # Anything else in the way (file, or a symlink pointing elsewhere) is backed up.
+  if [[ -e "$dst" || -L "$dst" ]]; then
     backup_target "$dst"
   fi
 
-  if [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] would link $dst -> $src"
-  else
-    mkdir -p -- "$(dirname -- "$dst")"
-    ln -s -- "$src" "$dst"
+  run mkdir -p -- "$(dirname -- "$dst")"
+  run ln -s -- "$src" "$dst"
+  if [[ "$DRY_RUN" == false ]]; then
     ok "linked $dst -> $src"
   fi
 }
 
 template_file() {
-  local src="$1"
-  local dst="$2"
-  local rendered
-  rendered="$(mktemp)"
-  render_template "$src" >"$rendered"
+  local src="$1" dst="$2" tmp
 
-  if [[ -f "$dst" && ! -L "$dst" ]] && cmp -s -- "$rendered" "$dst"; then
-    rm -f -- "$rendered"
+  if [[ -f "$dst" && ! -L "$dst" ]] && cmp -s -- <(render_template "$src") "$dst"; then
     ok "already rendered: $dst"
     return
   fi
 
-  # An older install may have symlinked the raw template
-  if [[ -L "$dst" ]]; then
-    local current expected
-    current="$(readlink -f -- "$dst" 2>/dev/null || true)"
-    expected="$(readlink -f -- "$src")"
-    if [[ "$current" == "$expected" ]]; then
-      if [[ "$DRY_RUN" == true ]]; then
-        info "[dry-run] would replace symlink $dst with a rendered copy"
-      else
-        rm -f -- "$dst"
-      fi
-    else
-      backup_target "$dst"
-    fi
-  elif [[ -e "$dst" ]]; then
+  # An older install may have symlinked the raw template; replace that link,
+  # back up anything else, then write the rendered copy.
+  if is_link_to "$dst" "$src"; then
+    run rm -f -- "$dst"
+  elif [[ -e "$dst" || -L "$dst" ]]; then
     backup_target "$dst"
   fi
 
   if [[ "$DRY_RUN" == true ]]; then
     info "[dry-run] would render $dst from $src (${HOME_PLACEHOLDER} -> $HOME)"
-    rm -f -- "$rendered"
-    return
+    return 0
   fi
 
-  mkdir -p -- "$(dirname -- "$dst")"
-  mv -- "$rendered" "$dst"
+  tmp="$(mktemp)"
+  register_tmp "$tmp"
+  render_template "$src" >"$tmp"
+  run mkdir -p -- "$(dirname -- "$dst")"
+  run mv -- "$tmp" "$dst"
   chmod --reference="$src" "$dst" 2>/dev/null || true
   ok "rendered $dst from $src"
 }
@@ -241,125 +258,105 @@ install_file() {
 }
 
 unlink_file() {
-  local src="$1"
-  local dst="$2"
+  local src="$1" dst="$2"
 
   if is_template_file "$src"; then
     unlink_template "$src" "$dst"
     return
   fi
 
-  if [[ ! -L "$dst" ]]; then
-    return
+  if ! is_link_to "$dst" "$src"; then
+    return 0
   fi
-
-  local current expected
-  current="$(readlink -f -- "$dst" 2>/dev/null || true)"
-  expected="$(readlink -f -- "$src")"
-
-  if [[ "$current" == "$expected" ]]; then
-    if [[ "$DRY_RUN" == true ]]; then
-      info "[dry-run] would unlink $dst"
-    else
-      rm -- "$dst"
-      ok "unlinked $dst"
-    fi
+  run rm -- "$dst"
+  if [[ "$DRY_RUN" == false ]]; then
+    ok "unlinked $dst"
   fi
 }
 
 unlink_template() {
-  local src="$1"
-  local dst="$2"
-  local rendered
-  rendered="$(mktemp)"
-  render_template "$src" >"$rendered"
+  local src="$1" dst="$2"
 
   if [[ -L "$dst" || ! -e "$dst" ]]; then
-    rm -f -- "$rendered"
-    return
+    return 0
   fi
 
-  # Only remove a copy we generated; never delete user edits
-  if ! cmp -s -- "$rendered" "$dst"; then
-    rm -f -- "$rendered"
+  # Only remove a copy we generated; never delete user edits.
+  if ! cmp -s -- <(render_template "$src") "$dst"; then
     warn "left modified file in place: $dst"
     return
   fi
 
-  rm -f -- "$rendered"
-  if [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] would remove rendered $dst"
-  else
-    rm -- "$dst"
+  run rm -- "$dst"
+  if [[ "$DRY_RUN" == false ]]; then
     ok "removed rendered $dst"
   fi
 }
 
 sync_file() {
-  local repo_file="$1"
-  local live_file="$2"
+  local repo_file="$1" live_file="$2"
 
   if [[ ! -e "$live_file" ]]; then
-    return
+    return 0
   fi
 
   if is_template_file "$repo_file"; then
     sync_template "$repo_file" "$live_file"
-    return
+    return 0
   fi
 
-  # Skip if live_file is already a symlink to repo_file
-  if [[ -L "$live_file" ]]; then
-    local current expected
-    current="$(readlink -f -- "$live_file" 2>/dev/null || true)"
-    expected="$(readlink -f -- "$repo_file")"
-    if [[ "$current" == "$expected" ]]; then
-      return
-    fi
+  # A symlink to the repo file, or identical contents, is already in sync.
+  if is_link_to "$live_file" "$repo_file"; then
+    return 0
   fi
-
   if cmp -s -- "$live_file" "$repo_file"; then
-    return
+    return 0
   fi
 
-  if [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] would sync $live_file -> $repo_file"
-  else
-    cp -a -- "$live_file" "$repo_file"
+  run cp -a -- "$live_file" "$repo_file"
+  if [[ "$DRY_RUN" == false ]]; then
     ok "synced $live_file -> $repo_file"
   fi
 }
 
 sync_template() {
-  local repo_file="$1"
-  local live_file="$2"
-  local current
-  current="$(mktemp)"
-  render_template "$repo_file" >"$current"
+  local repo_file="$1" live_file="$2"
 
-  if cmp -s -- "$current" "$live_file"; then
-    rm -f -- "$current"
-    return
+  if cmp -s -- <(render_template "$repo_file") "$live_file"; then
+    return 0
   fi
 
   if [[ "$DRY_RUN" == true ]]; then
-    rm -f -- "$current"
     info "[dry-run] would sync $live_file -> $repo_file (back to $HOME_PLACEHOLDER)"
     return
   fi
 
-  rm -f -- "$current"
-  local staged
-  staged="$(mktemp)"
-  unrender_template "$live_file" >"$staged"
-  cat -- "$staged" >"$repo_file"
-  rm -f -- "$staged"
+  # Truncating the repo file in place keeps its permissions.
+  unrender_template "$live_file" >"$repo_file"
   ok "synced $live_file -> $repo_file (back to $HOME_PLACEHOLDER)"
+}
+
+# Hardware-specific display profiles, only installed with --me.
+is_machine_specific_file() {
+  case "$1" in
+    .config/niri/dms/outputs.kdl|.config/dms/monitors.json) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# GTK/Qt theme files DMS regenerates; skipped on a global --sync.
+is_dms_generated_theme_file() {
+  case "$1" in
+    .config/gtk-3.0/settings.ini|.config/gtk-4.0/settings.ini|.config/qt5ct/qt5ct.conf|.config/qt6ct/qt6ct.conf) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 process_package() {
   local pkg="$1"
   local pkg_dir="${REPO_DIR}/${pkg}"
+  local src rel dst
+
   if [[ ! -d "$pkg_dir" && -d "${REPO_DIR}/archive/${pkg}" ]]; then
     pkg_dir="${REPO_DIR}/archive/${pkg}"
   fi
@@ -372,22 +369,15 @@ process_package() {
   section "Package: $pkg"
 
   while IFS= read -r -d '' src; do
-    local rel="${src#"$pkg_dir"/}"
-    local dst="${HOME}/${rel}"
+    rel="${src#"$pkg_dir"/}"
+    dst="${HOME}/${rel}"
 
-    # Skip hardware-specific monitor mode/scale (1080p@60Hz scale 1.4) unless --me is passed
-    if [[ "$MODE" == "install" && "$PERSONAL" == false && ( "$rel" == ".config/niri/dms/outputs.kdl" || "$rel" == ".config/dms/monitors.json" ) ]]; then
+    if [[ "$MODE" == "install" && "$PERSONAL" == false ]] && is_machine_specific_file "$rel"; then
       info "Skipping machine-specific display profile: $rel (pass --me to include)"
       continue
     fi
 
-    # Skip DMS-regenerated GTK/Qt icon-theme files on global --sync unless 'theme' is explicitly requested
-    if [[ "$MODE" == "sync" && ${#REQUESTED_PACKAGES[@]} -eq 0 && (
-      "$rel" == ".config/gtk-3.0/settings.ini" ||
-      "$rel" == ".config/gtk-4.0/settings.ini" ||
-      "$rel" == ".config/qt5ct/qt5ct.conf" ||
-      "$rel" == ".config/qt6ct/qt6ct.conf"
-    ) ]]; then
+    if [[ "$MODE" == "sync" && ${#REQUESTED_PACKAGES[@]} -eq 0 ]] && is_dms_generated_theme_file "$rel"; then
       info "Skipping DMS-generated theme file: $rel (pass 'theme' explicitly to sync)"
       continue
     fi
@@ -402,10 +392,10 @@ process_package() {
 
 restore_latest_backup() {
   local backup_parent="${HOME}/.dotfiles-backup"
+  local latest="" dir restored=0 bak_file rel dst
   [[ -d "$backup_parent" ]] || return 0
 
-  local latest=""
-  local dir
+  # Glob expansion is sorted, so the last directory wins.
   for dir in "$backup_parent"/*/; do
     [[ -d "$dir" ]] && latest="$dir"
   done
@@ -413,21 +403,17 @@ restore_latest_backup() {
   latest="${latest%/}"
 
   section "Restoring backup: $latest"
-  local restored=0
-  local bak_file
   while IFS= read -r -d '' bak_file; do
-    local rel="${bak_file#"$latest"/}"
-    local dst="${HOME}/${rel}"
+    rel="${bak_file#"$latest"/}"
+    dst="${HOME}/${rel}"
 
     if [[ -e "$dst" || -L "$dst" ]]; then
       continue
     fi
 
-    if [[ "$DRY_RUN" == true ]]; then
-      info "[dry-run] would restore $bak_file -> $dst"
-    else
-      mkdir -p -- "$(dirname -- "$dst")"
-      mv -- "$bak_file" "$dst"
+    run mkdir -p -- "$(dirname -- "$dst")"
+    run mv -- "$bak_file" "$dst"
+    if [[ "$DRY_RUN" == false ]]; then
       ok "restored $dst"
     fi
     ((restored += 1))
@@ -450,17 +436,17 @@ clone_if_missing() {
     return
   fi
 
-  if ! command -v git >/dev/null 2>&1; then
+  if ! has_cmd git; then
     warn "git not found; cannot install $label"
     return
   fi
 
-  if [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] would clone $url -> $dest"
-  else
+  if [[ "$DRY_RUN" == false ]]; then
     info "Installing $label..."
-    mkdir -p -- "$(dirname -- "$dest")"
-    git clone --depth=1 -- "$url" "$dest"
+  fi
+  run mkdir -p -- "$(dirname -- "$dest")"
+  run git clone --depth=1 -- "$url" "$dest"
+  if [[ "$DRY_RUN" == false ]]; then
     ok "Installed $label"
   fi
 }
@@ -469,14 +455,14 @@ install_dnf_pkg() {
   local pkg="$1"
   local bin="${2:-$1}"
 
-  if command -v "$bin" >/dev/null 2>&1; then
+  if has_cmd "$bin"; then
     ok "$pkg already installed ($(command -v "$bin"))"
-  elif command -v dnf >/dev/null 2>&1; then
-    if [[ "$DRY_RUN" == true ]]; then
-      info "[dry-run] would run: sudo dnf install -y $pkg"
-    else
+  elif has_cmd dnf; then
+    if [[ "$DRY_RUN" == false ]]; then
       info "Installing $pkg via dnf..."
-      sudo dnf install -y "$pkg"
+    fi
+    run sudo dnf install -y "$pkg"
+    if [[ "$DRY_RUN" == false ]]; then
       ok "Installed $pkg"
     fi
   else
@@ -488,7 +474,7 @@ bootstrap_dux_shell() {
   section "Installing Dux shell (official installer)"
   local installer_url="https://install.duxlabs.dev"
 
-  if command -v dms >/dev/null 2>&1; then
+  if has_cmd dms; then
     ok "Dux shell already installed ($(command -v dms))"
     return
   fi
@@ -498,29 +484,26 @@ bootstrap_dux_shell() {
     return
   fi
 
-  if ! command -v curl >/dev/null 2>&1; then
-    if command -v dnf >/dev/null 2>&1; then
+  if ! has_cmd curl; then
+    if has_cmd dnf; then
       info "Installing curl via dnf..."
-      sudo dnf install -y curl
+      run sudo dnf install -y curl
     else
-      err "curl not found; install curl or run $installer_url manually first"
-      exit 1
+      die "curl not found; install curl or run $installer_url manually first"
     fi
   fi
 
   info "Launching official Dux shell installer ($installer_url)..."
-  local tmp_installer
+  local tmp_installer status=0
   tmp_installer="$(mktemp)"
+  register_tmp "$tmp_installer"
   if ! curl -fsSL "$installer_url" -o "$tmp_installer"; then
-    rm -f -- "$tmp_installer"
-    err "Failed to download Dux shell installer ($installer_url)"
-    exit 1
+    die "Failed to download Dux shell installer ($installer_url)"
   fi
 
-  # Run from a file (not a pipe) so the interactive installer keeps full TTY access
-  local status=0
+  # Run from a file (not a pipe) so the interactive installer keeps full TTY access.
+  # The EXIT trap removes $tmp_installer.
   sh "$tmp_installer" || status=$?
-  rm -f -- "$tmp_installer"
 
   if (( status != 0 )); then
     err "Dux shell installer exited with status $status; stopping before linking configs"
@@ -546,55 +529,52 @@ bootstrap_packages() {
   local terra_pkgs=(starship yazi darkly)
   [[ "${INSTALL_FRESH:-false}" == true ]] && terra_pkgs+=(fresh)
 
-  if ! command -v dnf >/dev/null 2>&1; then
+  if ! has_cmd dnf; then
     warn "dnf not found; skipping automatic Fedora package installation"
     return
   fi
 
-  local missing_pkgs=()
+  # Missing packages from both lists; remember if any of them needs Terra.
+  local missing_pkgs=() pkg
   local missing_terra=false
-  local pkg
-
-  for pkg in "${extra_pkgs[@]}"; do
-    if ! rpm -q "$pkg" >/dev/null 2>&1; then
-      missing_pkgs+=("$pkg")
-    fi
+  for pkg in "${extra_pkgs[@]}" "${terra_pkgs[@]}"; do
+    rpm -q "$pkg" >/dev/null 2>&1 && continue
+    missing_pkgs+=("$pkg")
+    case " ${terra_pkgs[*]} " in
+      *" $pkg "*) missing_terra=true ;;
+    esac
   done
 
-  for pkg in "${terra_pkgs[@]}"; do
-    if ! rpm -q "$pkg" >/dev/null 2>&1; then
-      missing_pkgs+=("$pkg")
-      missing_terra=true
-    fi
-  done
+  local needs_terra=false
+  if [[ "$missing_terra" == true ]] && ! rpm -q terra-release >/dev/null 2>&1; then
+    needs_terra=true
+  fi
 
   if (( ${#missing_pkgs[@]} == 0 )); then
     ok "All companion & CLI packages already installed"
   elif [[ "$DRY_RUN" == true ]]; then
-    if [[ "$missing_terra" == true ]] && ! rpm -q terra-release >/dev/null 2>&1; then
+    if [[ "$needs_terra" == true ]]; then
       info "[dry-run] would enable Terra repository (for starship, yazi, darkly)"
     fi
     info "[dry-run] would run: sudo dnf install -y --skip-unavailable ${missing_pkgs[*]}"
   else
-    if [[ "$missing_terra" == true ]] && ! rpm -q terra-release >/dev/null 2>&1; then
+    if [[ "$needs_terra" == true ]]; then
       info "Enabling Terra repository (for starship, yazi, darkly)..."
-      sudo dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release || true
+      run sudo dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release || true
     fi
     info "Installing missing packages via dnf: ${missing_pkgs[*]}"
-    sudo dnf install -y --skip-unavailable "${missing_pkgs[@]}"
+    run sudo dnf install -y --skip-unavailable "${missing_pkgs[@]}"
     ok "Installed companion & CLI packages"
   fi
 
   # Ensure screenshots directory referenced by niri exists
-  if [[ "$DRY_RUN" == false ]]; then
-    mkdir -p -- "$HOME/Pictures/Screenshots"
-  fi
+  run mkdir -p -- "$HOME/Pictures/Screenshots"
 }
 
 bootstrap_dux_services() {
   section "Enabling Dux companion services"
 
-  if ! command -v systemctl >/dev/null 2>&1; then
+  if ! has_cmd systemctl; then
     return
   fi
 
@@ -613,13 +593,11 @@ bootstrap_dux_services() {
     if systemctl --user is-enabled "$svc" >/dev/null 2>&1; then
       ok "$svc already enabled"
     elif [[ "$DRY_RUN" == true ]]; then
-      info "[dry-run] would run: systemctl --user enable $svc"
+      run systemctl --user enable "$svc"
+    elif systemctl --user enable "$svc" >/dev/null 2>&1; then
+      ok "Enabled $svc"
     else
-      if systemctl --user enable "$svc" >/dev/null 2>&1; then
-        ok "Enabled $svc"
-      else
-        warn "Could not enable $svc; run: systemctl --user enable $svc"
-      fi
+      warn "Could not enable $svc; run: systemctl --user enable $svc"
     fi
   done
 }
@@ -633,27 +611,56 @@ bootstrap_anilist_updater() {
     return
   fi
 
-  if ! command -v curl >/dev/null 2>&1; then
+  if ! has_cmd curl; then
     warn "curl not found; cannot install mpv-anilist-updater"
     return
   fi
 
+  # Download to a file first (as in bootstrap_dux_shell), then run it.
   # The dots link ~/.config/mpv, so always target that directory. Without this,
   # the upstream installer prefers a Flatpak/Snap mpv config when one exists.
   info "Fetching the latest release from GitHub..."
-  if MPV_CONFIG_DIR="${HOME}/.config/mpv" /bin/bash -c "$(curl -fsSL "$installer_url")"; then
+  local tmp_installer
+  tmp_installer="$(mktemp)"
+  register_tmp "$tmp_installer"
+  if ! run curl -fsSL "$installer_url" -o "$tmp_installer"; then
+    warn "mpv-anilist-updater installation failed; mpv works without it"
+    return 0
+  fi
+
+  if MPV_CONFIG_DIR="${HOME}/.config/mpv" /bin/bash "$tmp_installer"; then
     ok "Installed latest mpv-anilist-updater"
   else
     warn "mpv-anilist-updater installation failed; mpv works without it"
   fi
 }
 
+# Print "<tag>\t<release_id>" for the latest Proton-CachyOS release.
+# Tag comes from the GitHub API, falling back to the /releases/latest redirect.
+proton_release_info() {
+  local repo_url="https://github.com/CachyOS/proton-cachyos"
+  local api_url="https://api.github.com/repos/CachyOS/proton-cachyos/releases/latest"
+  local api_json tag="" release_id=""
+
+  api_json="$(curl -fsSL "$api_url" 2>/dev/null || true)"
+  if [[ -n "$api_json" ]]; then
+    tag="$(printf '%s\n' "$api_json" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+    release_id="$(printf '%s\n' "$api_json" | sed -n 's/^[[:space:]]*"id":[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -n 1)"
+  fi
+  if [[ -z "$tag" ]]; then
+    tag="$(curl -fsSI "$repo_url/releases/latest" | tr -d '\r' | awk 'tolower($1) == "location:" { sub(".*/releases/tag/", "", $2); print $2 }')"
+  fi
+  printf '%s\t%s\n' "$tag" "$release_id"
+}
+
 bootstrap_shared_proton() {
   section "Shared Proton-CachyOS (Steam & Lutris)"
   local compat_dir="${HOME}/.local/share/Steam/compatibilitytools.d"
   local target_dir="${compat_dir}/Proton-CachyOS Latest"
-  local existing=""
-  local dir
+  local repo_url="https://github.com/CachyOS/proton-cachyos"
+  local existing="" dir reply arch variant_id tag="" release_id=""
+  local asset url tmp_dir extracted orig_name
+
   for dir in "$compat_dir"/Proton-CachyOS* "$compat_dir"/proton-cachyos*; do
     if [[ -d "$dir" ]]; then
       existing="$dir"
@@ -680,8 +687,6 @@ bootstrap_shared_proton() {
       info "Non-interactive shell; skipping shared Proton-CachyOS prompt"
       return
     fi
-
-    local reply
     read -r -p "Install latest Proton-CachyOS shared between Steam and Lutris? [y/N] " reply
     if [[ ! "$reply" =~ ^[Yy]$ ]]; then
       info "Skipped shared Proton-CachyOS installation"
@@ -689,12 +694,11 @@ bootstrap_shared_proton() {
     fi
   fi
 
-  if ! command -v curl >/dev/null 2>&1 || ! command -v tar >/dev/null 2>&1; then
+  if ! has_cmd curl || ! has_cmd tar; then
     warn "curl or tar not found; install Proton-CachyOS via ProtonPlus instead"
     return
   fi
 
-  local arch variant_id
   case "$(uname -m)" in
     x86_64)  arch="x86_64"; variant_id="x86-64" ;;
     aarch64) arch="arm64";  variant_id="arm64" ;;
@@ -705,61 +709,48 @@ bootstrap_shared_proton() {
   esac
 
   info "Fetching latest Proton-CachyOS release..."
-  local repo_url="https://github.com/CachyOS/proton-cachyos"
-  local api_url="https://api.github.com/repos/CachyOS/proton-cachyos/releases/latest"
-  local tag="" release_id=""
-
-  local api_json
-  api_json="$(curl -fsSL "$api_url" 2>/dev/null || true)"
-  if [[ -n "$api_json" ]]; then
-    tag="$(printf '%s\n' "$api_json" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
-    release_id="$(printf '%s\n' "$api_json" | sed -n 's/^[[:space:]]*"id":[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -n 1)"
-  fi
-
-  if [[ -z "$tag" ]]; then
-    tag="$(curl -fsSI "$repo_url/releases/latest" | tr -d '\r' | awk 'tolower($1) == "location:" { sub(".*/releases/tag/", "", $2); print $2 }')"
-  fi
-
+  IFS=$'\t' read -r tag release_id < <(proton_release_info)
   if [[ -z "$tag" ]]; then
     warn "Could not resolve latest Proton-CachyOS release; install it via ProtonPlus instead"
     return
   fi
 
-  local asset="proton-${tag}-${arch}.tar.xz"
-  local url="${repo_url}/releases/download/${tag}/${asset}"
-  local tmp_dir
+  asset="proton-${tag}-${arch}.tar.xz"
+  url="${repo_url}/releases/download/${tag}/${asset}"
   tmp_dir="$(mktemp -d)"
+  register_tmp "$tmp_dir"  # EXIT trap removes it, including on error returns
 
   info "Downloading ${asset}..."
-  if curl -fL "$url" -o "${tmp_dir}/${asset}"; then
-    mkdir -p -- "${tmp_dir}/extract" "$compat_dir"
-    if tar -xJf "${tmp_dir}/${asset}" -C "${tmp_dir}/extract"; then
-      local extracted
-      extracted="$(find "${tmp_dir}/extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-      if [[ -n "$extracted" ]]; then
-        # Match ProtonPlus's "Proton-CachyOS Latest" layout so Steam, Lutris, and ProtonPlus all see & manage it
-        if [[ -f "${extracted}/compatibilitytool.vdf" ]]; then
-          local orig_name
-          orig_name="$(basename "$extracted")"
-          sed -i "s|${orig_name}|Proton-CachyOS Latest|g" "${extracted}/compatibilitytool.vdf"
-        fi
-        if [[ -n "$release_id" ]]; then
-          printf '{"runner_endpoint":"https://api.github.com/repos/CachyOS/proton-cachyos/releases","runner_title":"Proton-CachyOS","tag":"%s","provider_id":"proton-cachyos","tool_id":"steam-system/proton/proton-cachyos","launcher_id":"steam-system","variant_id":"%s","release_id":"%s"}' \
-            "$tag" "$variant_id" "$release_id" >"${extracted}/.protonplus"
-        fi
-        mv -- "$extracted" "$target_dir"
-        ok "Installed Proton-CachyOS Latest (${tag}) into $target_dir (shared by Steam, Lutris & ProtonPlus)"
-      else
-        warn "Unexpected archive layout in ${asset}; install Proton-CachyOS via ProtonPlus instead"
-      fi
-    else
-      warn "Failed to extract ${asset}; install Proton-CachyOS via ProtonPlus instead"
-    fi
-  else
+  if ! run curl -fL "$url" -o "${tmp_dir}/${asset}"; then
     warn "Failed to download ${url}; install Proton-CachyOS via ProtonPlus instead"
+    return 0
   fi
 
-  rm -rf -- "$tmp_dir"
+  run mkdir -p -- "${tmp_dir}/extract" "$compat_dir"
+  if ! run tar -xJf "${tmp_dir}/${asset}" -C "${tmp_dir}/extract"; then
+    warn "Failed to extract ${asset}; install Proton-CachyOS via ProtonPlus instead"
+    return 0
+  fi
+
+  extracted="$(find "${tmp_dir}/extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+  if [[ -z "$extracted" ]]; then
+    warn "Unexpected archive layout in ${asset}; install Proton-CachyOS via ProtonPlus instead"
+    return 0
+  fi
+
+  # Match ProtonPlus's "Proton-CachyOS Latest" layout so Steam, Lutris, and ProtonPlus all see & manage it.
+  if [[ -f "${extracted}/compatibilitytool.vdf" ]]; then
+    orig_name="$(basename -- "$extracted")"
+    replace_literal "$orig_name" "Proton-CachyOS Latest" "${extracted}/compatibilitytool.vdf" >"${tmp_dir}/tool.vdf"
+    cat -- "${tmp_dir}/tool.vdf" >"${extracted}/compatibilitytool.vdf"
+  fi
+  if [[ -n "$release_id" ]]; then
+    printf '{"runner_endpoint":"https://api.github.com/repos/CachyOS/proton-cachyos/releases","runner_title":"Proton-CachyOS","tag":"%s","provider_id":"proton-cachyos","tool_id":"steam-system/proton/proton-cachyos","launcher_id":"steam-system","variant_id":"%s","release_id":"%s"}' \
+      "$tag" "$variant_id" "$release_id" >"${extracted}/.protonplus"
+  fi
+
+  run mv -- "$extracted" "$target_dir"
+  ok "Installed Proton-CachyOS Latest (${tag}) into $target_dir (shared by Steam, Lutris & ProtonPlus)"
 }
 
 bootstrap_personal_apps() {
@@ -767,17 +758,20 @@ bootstrap_personal_apps() {
 
   install_dnf_pkg lutris
 
-  if ! command -v flatpak >/dev/null 2>&1; then
+  if ! has_cmd flatpak; then
     warn "flatpak not found; cannot install ProtonPlus (com.vysp3r.ProtonPlus)"
-  elif flatpak info com.vysp3r.ProtonPlus >/dev/null 2>&1; then
+  elif [[ "$DRY_RUN" == false ]] && flatpak info com.vysp3r.ProtonPlus >/dev/null 2>&1; then
+    # Probe skipped under --dry-run: `flatpak info` creates dirs in $HOME.
     ok "ProtonPlus already installed (com.vysp3r.ProtonPlus)"
-  elif [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] would ensure flathub remote and run: flatpak install -y flathub com.vysp3r.ProtonPlus"
   else
-    info "Installing ProtonPlus via Flatpak..."
-    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-    flatpak install -y flathub com.vysp3r.ProtonPlus
-    ok "Installed ProtonPlus"
+    if [[ "$DRY_RUN" == false ]]; then
+      info "Installing ProtonPlus via Flatpak..."
+    fi
+    run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    run flatpak install -y flathub com.vysp3r.ProtonPlus
+    if [[ "$DRY_RUN" == false ]]; then
+      ok "Installed ProtonPlus"
+    fi
   fi
 }
 
@@ -787,7 +781,7 @@ bootstrap_fonts() {
 
   if [[ -f "${font_dir}/GoogleSansCodeNerdFont-Regular.ttf" ]] || fc-list : family 2>/dev/null | grep -qi "GoogleSansCode Nerd Font"; then
     ok "GoogleSansCode Nerd Font already installed"
-  elif ! command -v curl >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+  elif ! has_cmd curl || ! has_cmd unzip; then
     warn "curl or unzip not found; skipping GoogleSansCode Nerd Font download"
   elif [[ "$DRY_RUN" == true ]]; then
     info "[dry-run] would download GoogleSansCode Nerd Font into $font_dir"
@@ -795,19 +789,21 @@ bootstrap_fonts() {
     info "Downloading GoogleSansCode Nerd Font..."
     local tmp_zip
     tmp_zip="$(mktemp --suffix=.zip)"
-    mkdir -p -- "$font_dir"
-    if curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GoogleSansCode.zip" -o "$tmp_zip"; then
-      unzip -qo "$tmp_zip" "*.ttf" -d "$font_dir"
-      ok "Installed GoogleSansCode Nerd Font"
+    register_tmp "$tmp_zip"
+    run mkdir -p -- "$font_dir"
+    if run curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GoogleSansCode.zip" -o "$tmp_zip"; then
+      run unzip -qo "$tmp_zip" "*.ttf" -d "$font_dir"
+      if [[ "$DRY_RUN" == false ]]; then
+        ok "Installed GoogleSansCode Nerd Font"
+      fi
     else
       warn "Failed to download GoogleSansCode Nerd Font"
     fi
-    rm -f -- "$tmp_zip"
   fi
 
-  if command -v fc-cache >/dev/null 2>&1; then
+  if has_cmd fc-cache; then
     if [[ "$DRY_RUN" == true ]]; then
-      info "[dry-run] would run: fc-cache -f $font_dir"
+      run fc-cache -f "$font_dir"
     else
       fc-cache -f "$font_dir" >/dev/null 2>&1 || true
       ok "Refreshed font cache ($font_dir)"
@@ -836,7 +832,7 @@ check_tools() {
   local missing=()
   local t
   for t in "${tools[@]}"; do
-    if command -v "$t" >/dev/null 2>&1; then
+    if has_cmd "$t"; then
       ok "$t ($(command -v "$t"))"
     else
       warn "$t (not found in PATH)"
@@ -852,8 +848,9 @@ check_tools() {
 }
 
 prompt_editor_choices() {
-  local modal_choice="1"
-  local quick_choice="1"
+  local modal_choice="1" quick_choice="1"
+  local keep_mitos=false keep_nvim=false keep_fresh=false keep_micro=false
+  local filtered=() p
 
   if [[ -t 0 ]]; then
     section "Editor selection"
@@ -872,8 +869,6 @@ prompt_editor_choices() {
     quick_choice="${quick_choice:-1}"
   fi
 
-  local keep_mitos=false
-  local keep_nvim=false
   case "$modal_choice" in
     1) keep_mitos=true ;;
     2) keep_nvim=true ;;
@@ -882,8 +877,6 @@ prompt_editor_choices() {
     *) warn "Unknown choice '$modal_choice', defaulting to mitos"; keep_mitos=true ;;
   esac
 
-  local keep_fresh=false
-  local keep_micro=false
   case "$quick_choice" in
     1) keep_fresh=true ;;
     2) keep_micro=true ;;
@@ -892,18 +885,14 @@ prompt_editor_choices() {
     *) warn "Unknown choice '$quick_choice', defaulting to fresh"; keep_fresh=true ;;
   esac
 
-  INSTALL_NVIM="$keep_nvim"
-  INSTALL_MICRO="$keep_micro"
-  INSTALL_FRESH="$keep_fresh"
-
-  local filtered=()
-  local p
+  # Filter the editor packages; everything else passes through untouched.
+  # main() derives INSTALL_NVIM/MICRO/FRESH from the filtered list.
   for p in "${SELECTED_PACKAGES[@]}"; do
     case "$p" in
-      mitos) [[ "$keep_mitos" == true ]] && filtered+=("$p") ;;
-      nvim)  [[ "$keep_nvim" == true ]] && filtered+=("$p") ;;
-      fresh) [[ "$keep_fresh" == true ]] && filtered+=("$p") ;;
-      micro) [[ "$keep_micro" == true ]] && filtered+=("$p") ;;
+      mitos) if [[ "$keep_mitos" == true ]]; then filtered+=("$p"); fi ;;
+      nvim)  if [[ "$keep_nvim" == true ]]; then filtered+=("$p"); fi ;;
+      fresh) if [[ "$keep_fresh" == true ]]; then filtered+=("$p"); fi ;;
+      micro) if [[ "$keep_micro" == true ]]; then filtered+=("$p"); fi ;;
       *)     filtered+=("$p") ;;
     esac
   done
@@ -913,10 +902,26 @@ prompt_editor_choices() {
   SELECTED_PACKAGES=("${filtered[@]}")
 }
 
+# Fast-forward the checkout first, but only from a clean tree: never pull
+# over uncommitted edits, and never fail the install over an update check.
+maybe_pull() {
+  [[ -d "${REPO_DIR}/.git" ]] || return 0
+  has_cmd git || return 0
+  if [[ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null)" ]]; then
+    warn "working tree has uncommitted changes; skipping git pull"
+    return 0
+  fi
+  if [[ "$DRY_RUN" == false ]]; then
+    info "Updating checkout (git pull --ff-only)..."
+  fi
+  run git -C "$REPO_DIR" pull --ff-only || warn "git pull failed; continuing with the current checkout"
+}
+
 main() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       -n|--dry-run)   DRY_RUN=true ;;
+      -v|--verbose)   VERBOSE=true ;;
       -l|--list)      list_packages; exit 0 ;;
       --me|--personal) PERSONAL=true ;;
       --no-backup)    NO_BACKUP=true ;;
@@ -937,7 +942,7 @@ main() {
     shift
   done
 
-  local packages=()
+  local packages=() skipped=() pkg
   if (( ${#REQUESTED_PACKAGES[@]} > 0 )); then
     packages=("${REQUESTED_PACKAGES[@]}")
   elif [[ "$MODE" == "install" && "$PERSONAL" == false ]]; then
@@ -945,10 +950,10 @@ main() {
     # sync/unlink still cover them so their live files can round-trip through the repo.
     mapfile -t packages < <(default_packages)
 
-    local skipped=()
-    local pkg
     for pkg in "${PERSONAL_PACKAGES[@]}"; do
-      [[ -d "${REPO_DIR}/${pkg}" ]] && skipped+=("$pkg")
+      if [[ -d "${REPO_DIR}/${pkg}" ]]; then
+        skipped+=("$pkg")
+      fi
     done
     if (( ${#skipped[@]} > 0 )); then
       info "Skipping personal package(s): ${skipped[*]} (pass --me to include)"
@@ -958,38 +963,29 @@ main() {
   fi
 
   if (( ${#packages[@]} == 0 )); then
-    err "No packages found in $REPO_DIR"
-    exit 1
+    die "No packages found in $REPO_DIR"
   fi
 
   info "Repository: $REPO_DIR"
   info "Mode:       $MODE (dry-run=$DRY_RUN, personal=$PERSONAL)"
 
-  local is_full_install=false
-  (( ${#REQUESTED_PACKAGES[@]} == 0 )) && is_full_install=true
+  if [[ "$MODE" == "install" ]]; then
+    maybe_pull
+  fi
 
-  INSTALL_NVIM=false
-  INSTALL_MICRO=false
-  INSTALL_FRESH=false
+  local is_full_install=false
+  if (( ${#REQUESTED_PACKAGES[@]} == 0 )); then
+    is_full_install=true
+  fi
+
   if [[ "$MODE" == "install" && "$is_full_install" == true ]]; then
     SELECTED_PACKAGES=("${packages[@]}")
     prompt_editor_choices
     packages=("${SELECTED_PACKAGES[@]}")
-  else
-    local pkg_item
-    for pkg_item in "${packages[@]}"; do
-      [[ "$pkg_item" == "nvim" ]] && INSTALL_NVIM=true
-      [[ "$pkg_item" == "micro" ]] && INSTALL_MICRO=true
-      [[ "$pkg_item" == "fresh" ]] && INSTALL_FRESH=true
-    done
   fi
 
-  local has_dux=false
-  local has_desktop=false
-  local has_zsh=false
-  local has_mpv=false
-  local has_fonts=false
-  local pkg
+  # One pass over the final package list sets every conditional-setup flag.
+  local has_dux=false has_desktop=false has_zsh=false has_mpv=false has_fonts=false
   for pkg in "${packages[@]}"; do
     case "$pkg" in
       dms|niri) has_dux=true ;;
@@ -997,16 +993,24 @@ main() {
       zsh)      has_zsh=true ;;
       mpv)      has_mpv=true ;;
       fonts)    has_fonts=true ;;
+      nvim)     INSTALL_NVIM=true ;;
+      micro)    INSTALL_MICRO=true ;;
+      fresh)    INSTALL_FRESH=true ;;
     esac
   done
+
+  local want_dux_setup=false
+  if [[ "$is_full_install" == true || "$has_dux" == true ]]; then
+    want_dux_setup=true
+  fi
 
   # 1. Native Dux shell installer & system packages (before linking configs so
   #    upstream defaults are backed up and replaced cleanly by our dotfiles).
   if [[ "$MODE" == "install" && "$SKIP_DEPS" == false ]]; then
-    if [[ "$is_full_install" == true || "$has_dux" == true ]]; then
+    if [[ "$want_dux_setup" == true ]]; then
       bootstrap_dux_shell
     fi
-    if [[ "$is_full_install" == true || "$has_dux" == true || "$has_desktop" == true ]]; then
+    if [[ "$want_dux_setup" == true || "$has_desktop" == true ]]; then
       bootstrap_packages
     fi
   fi
@@ -1041,13 +1045,20 @@ main() {
     fi
   elif [[ "$MODE" == "uninstall" ]]; then
     restore_latest_backup
-    if command -v fc-cache >/dev/null 2>&1 && [[ "$DRY_RUN" == false ]]; then
+    if has_cmd fc-cache && [[ "$DRY_RUN" == false ]]; then
       fc-cache -f "${HOME}/.local/share/fonts" >/dev/null 2>&1 || true
     fi
   fi
 
   printf "\n"
   ok "Done!"
+
+  if [[ "$MODE" == "install" ]]; then
+    printf "\nNext steps:\n"
+    info "Open a new shell (exec zsh) to pick up the zsh config"
+    info "Log out and back in for Dux shell services to start"
+    info "After tweaking live configs, run ./install.sh --sync to save them back"
+  fi
 }
 
 main "$@"
