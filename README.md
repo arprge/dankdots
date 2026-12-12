@@ -6,8 +6,11 @@
 
 </div>
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9bd32c2a-b53a-4295-b13e-95ce42b254b8" />
+
+
 <details>
-<summary><b>Screenshots</b></summary>
+<summary><b>Other screenshots</b></summary>
 <br>
 
 <img width="1920" height="1080" alt="screenshot_2026-11-15_22-49-02" src="https://github.com/user-attachments/assets/c4fce994-2ae4-46c2-9eff-497ec28b726d" />
