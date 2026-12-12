@@ -10,7 +10,6 @@
 <img width="1920" height="1080" alt="screenshot_2026-11-15_22-49-51" src="https://github.com/user-attachments/assets/ba1e4fd2-7b1c-4461-bda8-c45c429ef921" />
 <img width="1920" height="1080" alt="screenshot_2026-11-29_18-14-49" src="https://github.com/user-attachments/assets/7adb1595-7fd8-4735-8b0f-7aac09b7f1cc" />
 <img width="1910" height="1080" alt="screenshot_2026-11-28_12-54-41" src="https://github.com/user-attachments/assets/6c3ebb30-fcb7-4ea0-869d-1294e2c78d74" />
-<img width="1920" height="1080" alt="screenshot_2026-11-28_12-53-41" src="https://github.com/user-attachments/assets/19d75799-7b4a-41e6-bfcc-5af9c79816e9" />
 
 #### Starship prompt:
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/85941f10-70be-44ad-96eb-d799b2668999" />
@@ -26,10 +25,10 @@ Built on top of [niri](https://github.com/YaLTeR/niri) and [dux-shell](https://d
 - **Dynamic rainbow focus-ring**: wallpaper-matched Niri `focus-ring` and `border` gradients (`dms/rainbow.kdl`) generated on theme changes via `matugen` (`niri-border-oklch.py`) using perceptual OKLCH math and a `35°–55°` analogous hue arc ([details](niri-oklch-border-changes.md))
 - **Shell & theming extras**: tuned DMS layout and keybinds, `gruvboxMulti` theme, `materialPlayer` & `screenCaptureToolbar` plugins, `dfiles` as the XDG file-picker portal, Darkly Qt/GTK setup, and a custom `matugen` template for `micro`
 - **Terminal & shell**: Kitty with cursor trail and powerline tabs, Zsh + customized Starship prompt, custom Fastfetch logo, Yazi with `smart-enter` plugin
-- **Editors & media**: Fresh & Mitos (Helix fork) with custom dotfiles highlighting, plus LazyVim (`nvim`), `micro`, `zed`, and `mpv` configured with `modernz`, `thumbfast`, and `mpv-anilist-updater`
+- **Editors & media**: Fresh & Mitos (Helix fork) with matugen themes and custom syntax highlighting for dots, plus LazyVim (`nvim`), `micro`, `zed`, and `mpv` configured with `modernz`, `thumbfast`, and `mpv-anilist-updater`
 - **Custom syntax highlighting for dotfiles**: a hand-written TextMate grammar (`fresh/.config/fresh/grammars/dotfiles.sublime-syntax`) and a Mitos tree-sitter query (`mitos/.config/mitos/runtime/queries/conf/highlights.scm`) colorize `.conf`/`.cfg`, `.env`, and other config-style files — comments, `[sections]`, keys/values, booleans, hex colors, numbers, keybinds, paths, and URLs — wired up via Fresh's `config.json` and Mitos's `languages.toml` (`conf`, `ini`, `hyprlang`)
 - **Shared Proton for gaming**: optional `Proton-CachyOS Latest` installed once into Steam's `compatibilitytools.d` so both Steam and Lutris (via `umu`) share the same runner, with `.protonplus` metadata for ProtonPlus updates (prompted on normal install, automatic with `--me`)
-- **Fonts & wallpapers**: bundled UI fonts (`Oxanium`, `Bodoni Moda`, `Roboto Flex`), `GoogleSansCode Nerd Font`, and curated wallpapers
+- **Fonts & wallpapers**: `GoogleSansCode Nerd Font`, `JetBrains Mono Nerd Font`, and some wallpapers
 
 ## Install
 
