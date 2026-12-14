@@ -11,6 +11,8 @@ NO_BACKUP=false
 SKIP_DEPS=false
 PERSONAL=false
 MODE="install"
+DISTRO=""
+MOSS_MODEL_WARNED=false
 REQUESTED_PACKAGES=()
 SELECTED_PACKAGES=()
 INSTALL_NVIM=false
@@ -49,6 +51,68 @@ has_cmd() { command -v "$1" >/dev/null 2>&1; }
 die() {
   err "$*"
   exit 1
+}
+
+read_os_release_field() {
+  local file="$1" target="$2" line key val
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "$line" || "$line" == \#* || "$line" != *=* ]] && continue
+    key="${line%%=*}"
+    [[ "$key" == "$target" ]] || continue
+    val="${line#*=}"
+    val="${val%\"}"
+    val="${val#\"}"
+    val="${val%\'}"
+    val="${val#\'}"
+    printf '%s\n' "${val,,}"
+    return 0
+  done < "$file"
+}
+
+# Detect host distro via DANKDOTS_DISTRO override, os-release (/etc or /usr/lib
+# on stateless aerynOS), or package manager fallback.
+detect_distro() {
+  local override="${DANKDOTS_DISTRO:-}"
+  if [[ -n "$override" ]]; then
+    case "${override,,}" in
+      fedora|aerynos)
+        DISTRO="${override,,}"
+        return 0
+        ;;
+      *)
+        die "Unsupported DANKDOTS_DISTRO: $override (expected: fedora, aerynos)"
+        ;;
+    esac
+  fi
+
+  local os_release="" id="" id_like=""
+  if [[ -r /etc/os-release ]]; then
+    os_release="/etc/os-release"
+  elif [[ -r /usr/lib/os-release ]]; then
+    os_release="/usr/lib/os-release"
+  fi
+
+  if [[ -n "$os_release" ]]; then
+    id="$(read_os_release_field "$os_release" ID)"
+    id_like="$(read_os_release_field "$os_release" ID_LIKE)"
+  fi
+
+  case "$id" in
+    aerynos|serpentos) DISTRO="aerynos"; return 0 ;;
+    fedora)            DISTRO="fedora"; return 0 ;;
+  esac
+
+  case " $id_like " in
+    *" fedora "*) DISTRO="fedora"; return 0 ;;
+  esac
+
+  if has_cmd moss; then
+    DISTRO="aerynos"
+  elif has_cmd dnf; then
+    DISTRO="fedora"
+  else
+    DISTRO="unknown"
+  fi
 }
 
 # Every mutating command goes through run() so --dry-run and --verbose
@@ -102,7 +166,7 @@ usage() {
   cat <<EOF
 Usage: $prog [OPTIONS] [PACKAGE...]
 
-Install, unlink, or sync dankdots (Fedora + Niri + Dux shell).
+Install, unlink, or sync dankdots (Fedora / aerynOS + Niri + Dux shell).
 Running ./$prog with no arguments installs the full Dux shell stack
 and links all desktop/shell configs (skipping personal identity configs like git).
 
@@ -118,8 +182,13 @@ Options:
       --sync            Copy live files from \$HOME back into this repository
   -h, --help            Show this help message
 
+Environment:
+  DANKDOTS_DIR          Override checkout location (default: script directory)
+  DANKDOTS_DISTRO       Override auto-detected distro (fedora | aerynos)
+  NO_COLOR              Disable colored output
+
 Examples:
-  ./$prog                # Full Dux shell setup for anyone on Fedora
+  ./$prog                # Full Dux shell setup (auto-detects Fedora or aerynOS)
   ./$prog --me           # Full setup + personal git config & gaming apps
   ./$prog --dry-run      # Preview full install
   ./$prog zsh kitty niri # Install only zsh, kitty, and niri
@@ -451,23 +520,63 @@ clone_if_missing() {
   fi
 }
 
-install_dnf_pkg() {
+moss_warn_if_system_model() {
+  if [[ "$MOSS_MODEL_WARNED" == false && -f /etc/moss/system-model.kdl ]]; then
+    MOSS_MODEL_WARNED=true
+    warn "/etc/moss/system-model.kdl is present (moss model mode): packages added now may be removed on the next 'moss sync' unless added to that file"
+  fi
+}
+
+moss_list_pkgs() {
+  local filter="$1"
+  NO_COLOR=1 moss pkg list "$filter" 2>/dev/null \
+    | sed -E $'s/\x1b\\[[0-9;]*m//g' \
+    | awk 'NF >= 2 { print $1 }' || true
+}
+
+install_sys_pkg() {
   local pkg="$1"
   local bin="${2:-$1}"
 
   if has_cmd "$bin"; then
     ok "$pkg already installed ($(command -v "$bin"))"
-  elif has_cmd dnf; then
-    if [[ "$DRY_RUN" == false ]]; then
-      info "Installing $pkg via dnf..."
-    fi
-    run sudo dnf install -y "$pkg"
-    if [[ "$DRY_RUN" == false ]]; then
-      ok "Installed $pkg"
-    fi
-  else
-    warn "dnf not found; please install $pkg manually"
+    return 0
   fi
+
+  case "$DISTRO" in
+    fedora)
+      if has_cmd dnf; then
+        if [[ "$DRY_RUN" == false ]]; then
+          info "Installing $pkg via dnf..."
+        fi
+        run sudo dnf install -y "$pkg"
+        if [[ "$DRY_RUN" == false ]]; then
+          ok "Installed $pkg"
+        fi
+      else
+        warn "dnf not found; please install $pkg manually"
+      fi
+      ;;
+    aerynos)
+      if has_cmd moss; then
+        moss_warn_if_system_model
+        if [[ "$DRY_RUN" == false ]]; then
+          info "Installing $pkg via moss..."
+        fi
+        run sudo moss -y pkg add "$pkg"
+        if [[ "$DRY_RUN" == false ]]; then
+          ok "Installed $pkg"
+        fi
+      elif [[ "$DRY_RUN" == true ]]; then
+        run sudo moss -y pkg add "$pkg"
+      else
+        warn "moss not found; please install $pkg manually"
+      fi
+      ;;
+    *)
+      warn "Unsupported package manager ($DISTRO); please install $pkg manually"
+      ;;
+  esac
 }
 
 bootstrap_dux_shell() {
@@ -485,10 +594,8 @@ bootstrap_dux_shell() {
   fi
 
   if ! has_cmd curl; then
-    if has_cmd dnf; then
-      info "Installing curl via dnf..."
-      run sudo dnf install -y curl
-    else
+    install_sys_pkg curl
+    if [[ "$DRY_RUN" == false ]] && ! has_cmd curl; then
       die "curl not found; install curl or run $installer_url manually first"
     fi
   fi
@@ -514,9 +621,7 @@ bootstrap_dux_shell() {
   ok "Dux shell installation complete"
 }
 
-bootstrap_packages() {
-  section "Installing companion & CLI packages"
-
+bootstrap_packages_fedora() {
   local extra_pkgs=(
     dux-files dux-search
     zsh kitty mpv fastfetch cava
@@ -566,6 +671,99 @@ bootstrap_packages() {
     run sudo dnf install -y --skip-unavailable "${missing_pkgs[@]}"
     ok "Installed companion & CLI packages"
   fi
+}
+
+bootstrap_packages_aerynos() {
+  local pkgs=(
+    dux-files dux-search
+    zsh kitty mpv fastfetch cava
+    eza bat zoxide btop
+    starship yazi
+    qt6ct adw-gtk3 papirus-icon-theme adwaita-fonts
+    curl unzip fontconfig
+  )
+  [[ "${INSTALL_NVIM:-false}" == true ]] && pkgs+=(neovim)
+  [[ "${INSTALL_MICRO:-false}" == true ]] && pkgs+=(micro)
+  [[ "${INSTALL_FRESH:-false}" == true ]] && pkgs+=(fresh)
+
+  info "Note: darkly Qt style is not packaged in aerynOS repos (skipping; qt6ct handles Qt6 theming)"
+
+  if ! has_cmd moss; then
+    if [[ "$DRY_RUN" == true ]]; then
+      info "[dry-run] moss not found locally; on aerynOS would run:"
+      run sudo moss repo update
+      run sudo moss -y pkg add "${pkgs[@]}"
+      return 0
+    fi
+    warn "moss not found; skipping automatic aerynOS package installation"
+    return 0
+  fi
+
+  moss_warn_if_system_model
+
+  local -A installed_map=()
+  local pkg
+  while IFS= read -r pkg; do
+    [[ -n "$pkg" ]] && installed_map["$pkg"]=1
+  done < <(moss_list_pkgs --installed)
+
+  local missing_pkgs=()
+  for pkg in "${pkgs[@]}"; do
+    [[ -n "${installed_map[$pkg]:-}" ]] && continue
+    missing_pkgs+=("$pkg")
+  done
+
+  if (( ${#missing_pkgs[@]} == 0 )); then
+    ok "All companion & CLI packages already installed"
+    return 0
+  fi
+
+  if [[ "$DRY_RUN" == true ]]; then
+    run sudo moss repo update
+    run sudo moss -y pkg add "${missing_pkgs[@]}"
+    return 0
+  fi
+
+  info "Refreshing moss repositories..."
+  run sudo moss repo update
+
+  local -A avail_map=()
+  while IFS= read -r pkg; do
+    [[ -n "$pkg" ]] && avail_map["$pkg"]=1
+  done < <(moss_list_pkgs --available)
+
+  local installable_pkgs=() unavailable_pkgs=()
+  if (( ${#avail_map[@]} > 0 )); then
+    for pkg in "${missing_pkgs[@]}"; do
+      if [[ -n "${avail_map[$pkg]:-}" ]]; then
+        installable_pkgs+=("$pkg")
+      else
+        unavailable_pkgs+=("$pkg")
+      fi
+    done
+  else
+    installable_pkgs=("${missing_pkgs[@]}")
+  fi
+
+  if (( ${#unavailable_pkgs[@]} > 0 )); then
+    warn "Packages not currently in enabled moss repos (skipping): ${unavailable_pkgs[*]}"
+  fi
+
+  if (( ${#installable_pkgs[@]} > 0 )); then
+    info "Installing missing packages via moss: ${installable_pkgs[*]}"
+    run sudo moss -y pkg add "${installable_pkgs[@]}"
+    ok "Installed companion & CLI packages"
+  fi
+}
+
+bootstrap_packages() {
+  section "Installing companion & CLI packages"
+
+  case "$DISTRO" in
+    fedora)  bootstrap_packages_fedora ;;
+    aerynos) bootstrap_packages_aerynos ;;
+    *)       warn "Unsupported distro ($DISTRO); skipping automatic system package installation" ;;
+  esac
 
   # Ensure screenshots directory referenced by niri exists
   run mkdir -p -- "$HOME/Pictures/Screenshots"
@@ -756,7 +954,11 @@ bootstrap_shared_proton() {
 bootstrap_personal_apps() {
   section "Installing personal gaming apps (Lutris, ProtonPlus)"
 
-  install_dnf_pkg lutris
+  install_sys_pkg lutris
+
+  if ! has_cmd flatpak && [[ "$DISTRO" == "aerynos" ]]; then
+    install_sys_pkg flatpak
+  fi
 
   if ! has_cmd flatpak; then
     warn "flatpak not found; cannot install ProtonPlus (com.vysp3r.ProtonPlus)"
@@ -843,7 +1045,11 @@ check_tools() {
   if (( ${#missing[@]} > 0 )); then
     printf "\n"
     info "Missing tools: ${missing[*]}"
-    info "Install them with your package manager (e.g., sudo dnf install ...)."
+    case "$DISTRO" in
+      aerynos) info "Install them with moss (e.g., sudo moss pkg add ...)." ;;
+      fedora)  info "Install them with dnf (e.g., sudo dnf install ...)." ;;
+      *)       info "Install them with your package manager." ;;
+    esac
   fi
 }
 
@@ -966,7 +1172,10 @@ main() {
     die "No packages found in $REPO_DIR"
   fi
 
+  detect_distro
+
   info "Repository: $REPO_DIR"
+  info "Distro:     $DISTRO"
   info "Mode:       $MODE (dry-run=$DRY_RUN, personal=$PERSONAL)"
 
   if [[ "$MODE" == "install" ]]; then
