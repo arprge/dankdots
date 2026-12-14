@@ -2,10 +2,10 @@
 
 **niri on fedora / aerynOS with dux shell**
 
-![niri](.github/badges/niri.svg?v=2)
+![niri](.github/badges/niri.svg?v=3)
 ![Dux Shell](.github/badges/dux-shell.svg?v=2)
 ![Fedora](https://img.shields.io/badge/Fedora-a4c9ff?style=flat-square&labelColor=233b5c&logo=fedora&logoColor=e8f1ff)
-![aerynOS](.github/badges/aerynos.svg?v=2)
+![aerynOS](.github/badges/aerynos.svg?v=3)
 
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9bd32c2a-b53a-4295-b13e-95ce42b254b8" />
 
