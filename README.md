@@ -29,16 +29,17 @@
 
 ## What's in it
 
-Built on top of [niri](https://github.com/YaLTeR/niri) and [dux-shell](https://duxlabs.dev/), with my own configs and tweaks:
-
-- **Custom Niri shaders & rules**: liquid-glass window open/close GLSL shaders, tuned blur and column proportions, and a dedicated Steam / Proton window ruleset
-- **Dynamic rainbow focus-ring**: wallpaper-matched Niri `focus-ring` and `border` gradients (`dms/rainbow.kdl`) generated on theme changes via `matugen` (`niri-border-oklch.py`) using perceptual OKLCH math and a `35°–55°` analogous hue arc ([details](niri-oklch-border-changes.md))
-- **Shell & theming extras**: tuned DMS layout and keybinds, `gruvboxMulti` theme, `materialPlayer` & `screenCaptureToolbar` plugins, `dfiles` as the XDG file-picker portal, Darkly Qt/GTK setup, and a custom `matugen` template for `micro`
-- **Terminal & shell**: Kitty with cursor trail and powerline tabs, Zsh + customized Starship prompt, custom Fastfetch logo, Yazi with `smart-enter` plugin
-- **Editors & media**: Fresh & Mitos (Helix fork) with matugen themes and custom syntax highlighting for dots, plus LazyVim (`nvim`), `micro`, `zed`, and `mpv` configured with `modernz`, `thumbfast`, and `mpv-anilist-updater`
-- **Custom syntax highlighting for dotfiles**: a hand-written TextMate grammar (`fresh/.config/fresh/grammars/dotfiles.sublime-syntax`) and a Mitos tree-sitter query (`mitos/.config/mitos/runtime/queries/conf/highlights.scm`) colorize `.conf`/`.cfg`, `.env`, and other config-style files — comments, `[sections]`, keys/values, booleans, hex colors, numbers, keybinds, paths, and URLs — wired up via Fresh's `config.json` and Mitos's `languages.toml` (`conf`, `ini`, `hyprlang`)
-- **Shared Proton for gaming**: optional `Proton-CachyOS Latest` installed once into Steam's `compatibilitytools.d` so both Steam and Lutris (via `umu`) share the same runner, with `.protonplus` metadata for ProtonPlus updates (prompted on normal install, automatic with `--me`)
-- **Fonts & wallpapers**: `GoogleSansCode Nerd Font`, `JetBrains Mono Nerd Font`, and some wallpapers
+| | |
+|---|---|
+| **WM** | [niri](https://github.com/YaLTeR/niri) (+ [dux-shell](https://duxlabs.dev/)) — custom open/close GLSL shaders, blur & column tweaks, Steam/Proton rules, wallpaper-matched focus-ring ([details](niri-oklch-border-changes.md)) |
+| **Shell** | `zsh` (Oh My Zsh, `eza`, `bat`, `zoxide`, `y` yazi wrapper) + custom `starship` prompt with per-directory icons |
+| **Terminal** | `kitty` (cursor trail, powerline tabs), `fastfetch` (custom ASCII logo), `btop`, `cava` |
+| **Theming** | custom `matugen` templates (`niri` focus-ring, `fresh`, `mitos`, `micro`) |
+| **Editors** | `mitos` (Helix fork) & `fresh` (both with `matugen` themes + custom `.conf`/`.cfg`/`.env` syntax highlighting), LazyVim (`nvim`), `micro`, `zed` |
+| **File Manager** | `yazi` (`smart-enter`), `dfiles` |
+| **Media** | `mpv` (`modernz`, `thumbfast`, `mpv-anilist-updater`) |
+| **Gaming** | optional single `Proton-CachyOS` install shared between Steam & Lutris (`umu` / ProtonPlus) |
+| **Fonts** | `GoogleSansCode Nerd Font`, `JetBrains Mono Nerd Font` (+ wallpapers) |
 
 ## Install
 
@@ -64,14 +65,14 @@ cd ~/dankdots
 | | |
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>Space</kbd> · <kbd>Alt</kbd>+<kbd>Space</kbd> | spotlight launcher · spotlight bar |
-| <kbd>Super</kbd>+<kbd>T</kbd> | terminal (kitty) |
+| <kbd>Mod</kbd>+<kbd>T</kbd> | terminal (kitty) |
 | <kbd>Ctrl</kbd>+<kbd>&#92;</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>&#92;</kbd> | yazi · dfiles file manager |
-| <kbd>Super</kbd>+<kbd>O</kbd> · <kbd>Super</kbd>+<kbd>1</kbd>…<kbd>9</kbd> | overview · workspaces |
-| <kbd>Super</kbd>+<kbd>Y</kbd> · <kbd>Super</kbd>+<kbd>,</kbd> | wallpapers · dux settings |
-| <kbd>Super</kbd>+<kbd>N</kbd> · <kbd>Super</kbd>+<kbd>V</kbd> | notifications · clipboard |
-| <kbd>Print</kbd> · <kbd>Super</kbd>+<kbd>Print</kbd> | screenshot · capture toolbar |
-| <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> · <kbd>Super</kbd>+<kbd>X</kbd> | lock screen · power menu |
-| <kbd>Super</kbd>+<kbd>?</kbd> | keybind cheat sheet |
+| <kbd>Mod</kbd>+<kbd>O</kbd> · <kbd>Mod</kbd>+<kbd>1</kbd>…<kbd>9</kbd> | overview · workspaces |
+| <kbd>Mod</kbd>+<kbd>Y</kbd> · <kbd>Mod</kbd>+<kbd>,</kbd> | wallpapers · dux settings |
+| <kbd>Mod</kbd>+<kbd>N</kbd> · <kbd>Mod</kbd>+<kbd>V</kbd> | notifications · clipboard |
+| <kbd>Print</kbd> · <kbd>Mod</kbd>+<kbd>Print</kbd> | screenshot · capture toolbar |
+| <kbd>Mod</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> · <kbd>Mod</kbd>+<kbd>X</kbd> | lock screen · power menu |
+| <kbd>Mod</kbd>+<kbd>?</kbd> | keybind cheat sheet |
 
 ## Packages
 
