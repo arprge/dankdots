@@ -36,7 +36,7 @@
 | **Terminal** | `kitty` (cursor trail, powerline tabs), `fastfetch` (custom ASCII logo), `btop`, `cava` |
 | **Theming** | custom `matugen` templates (`niri` focus-ring, `fresh`, `mitos`, `micro`) |
 | **Editors** | `mitos` (Helix fork) & `fresh` (both with `matugen` themes + custom `.conf`/`.cfg`/`.env` syntax highlighting), LazyVim (`nvim`), `micro`, `zed` |
-| **File Manager** | `yazi` (`smart-enter`), `dfiles` |
+| **File Manager** | `yazi` (`smart-enter`) with extra nerd fonting, `dfiles` |
 | **Media** | `mpv` (`modernz`, `thumbfast`, `mpv-anilist-updater`) |
 | **Gaming** | optional single `Proton-CachyOS` install shared between Steam & Lutris (`umu` / ProtonPlus) |
 | **Fonts** | `GoogleSansCode Nerd Font`, `JetBrains Mono Nerd Font` (+ wallpapers) |
