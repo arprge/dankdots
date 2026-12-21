@@ -43,7 +43,7 @@
 
 ## Install
 
-On Fedora or aerynOS (auto-detected), clone and run `./install.sh` — it runs the official Dux shell installer (`install.duxlabs.dev`) if `dms` isn't installed yet, installs the companion CLI/desktop packages, links all configs and wallpapers (backing up any existing files to `~/.dotfiles-backup/`), and bootstraps Oh My Zsh, Nerd Fonts, and companion services:
+On Fedora or aerynOS (auto-detected), clone and run `./install.sh` — it runs the official Dux installer (`install.duxlabs.dev`, which natively supports both Fedora and aerynOS) if `dms` isn't installed yet, installs the companion CLI packages, links all configs and wallpapers (backing up any existing files to `~/.dotfiles-backup/`), and bootstraps Oh My Zsh and Nerd Fonts:
 
 ```bash
 git clone https://github.com/arprge/dankdots.git ~/dankdots
@@ -54,7 +54,7 @@ cd ~/dankdots
 | Flag | Description |
 |---|---|
 | `./install.sh --dry-run` | preview every change without modifying anything |
-| `./install.sh --me` | include personal `.gitconfig`, laptop display profile (`outputs.kdl`), and Lutris & ProtonPlus |
+| `./install.sh --me` | include personal `.gitconfig`, `dsearch` low-CPU override, `mimeapps.list`, laptop display profile (`outputs.kdl`), and Lutris & ProtonPlus |
 | `./install.sh zsh kitty niri` | install specific packages only |
 | `./install.sh --sync` | pull live edits from `$HOME` back into the repo |
 | `./install.sh --unlink` | remove symlinks and rendered files created by the installer |

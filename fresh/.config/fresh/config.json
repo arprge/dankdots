@@ -4,7 +4,7 @@
   "auto_attach": false,
   "editor": {
     "animations": false,
-    "smooth_scroll": false,
+    "smooth_scroll": true,
     "viewport_edge_fade": false,
     "cursor_jump_animation": false,
     "screensaver_enabled": false,

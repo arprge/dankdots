@@ -21,7 +21,7 @@ INSTALL_FRESH=false
 
 # Personal packages: skipped by default so anyone can run `./install.sh` safely.
 # Included automatically with `./install.sh --me` (or `--personal`).
-PERSONAL_PACKAGES=(git)
+PERSONAL_PACKAGES=(git personal)
 
 # Files containing this placeholder are rendered into $HOME instead of being
 # symlinked, so absolute home paths work for whoever installs the dots.
@@ -171,7 +171,7 @@ Running ./$prog with no arguments installs the full Dux shell stack
 and links all desktop/shell configs (skipping personal identity configs like git).
 
 Options:
-      --me, --personal  Include personal configs (git) and gaming apps (Lutris, ProtonPlus)
+      --me, --personal  Include personal configs (git, dsearch low-CPU override, mimeapps) and gaming apps (Lutris, ProtonPlus)
   -n, --dry-run         Preview changes without modifying anything
   -v, --verbose         Print each command before running it
   -l, --list            List available packages and exit
@@ -621,16 +621,25 @@ bootstrap_dux_shell() {
   ok "Dux shell installation complete"
 }
 
-bootstrap_packages_fedora() {
-  local extra_pkgs=(
-    dux-files dux-search
+# Companion packages shared by Fedora and aerynOS. Dux stack packages
+# (niri, dux-shell, matugen, dux-files, dux-search, ...) are installed by
+# duxinstall on both distros.
+companion_packages() {
+  local pkgs=(
     zsh kitty mpv fastfetch cava
     eza bat zoxide btop
-    qt6ct adw-gtk3-theme papirus-icon-theme adwaita-sans-fonts
+    qt6ct papirus-icon-theme
     curl unzip fontconfig
   )
-  [[ "${INSTALL_NVIM:-false}" == true ]] && extra_pkgs+=(neovim)
-  [[ "${INSTALL_MICRO:-false}" == true ]] && extra_pkgs+=(micro)
+  [[ "${INSTALL_NVIM:-false}" == true ]] && pkgs+=(neovim)
+  [[ "${INSTALL_MICRO:-false}" == true ]] && pkgs+=(micro)
+  printf '%s\n' "${pkgs[@]}"
+}
+
+bootstrap_packages_fedora() {
+  local extra_pkgs=()
+  mapfile -t extra_pkgs < <(companion_packages)
+  extra_pkgs+=(adw-gtk3-theme adwaita-sans-fonts)
   local terra_pkgs=(starship yazi darkly)
   [[ "${INSTALL_FRESH:-false}" == true ]] && terra_pkgs+=(fresh)
 
@@ -674,16 +683,9 @@ bootstrap_packages_fedora() {
 }
 
 bootstrap_packages_aerynos() {
-  local pkgs=(
-    dux-files dux-search
-    zsh kitty mpv fastfetch cava
-    eza bat zoxide btop
-    starship yazi
-    qt6ct adw-gtk3 papirus-icon-theme adwaita-fonts
-    curl unzip fontconfig
-  )
-  [[ "${INSTALL_NVIM:-false}" == true ]] && pkgs+=(neovim)
-  [[ "${INSTALL_MICRO:-false}" == true ]] && pkgs+=(micro)
+  local pkgs=() pkg
+  mapfile -t pkgs < <(companion_packages)
+  pkgs+=(starship yazi adw-gtk3 adwaita-fonts)
   [[ "${INSTALL_FRESH:-false}" == true ]] && pkgs+=(fresh)
 
   info "Note: darkly Qt style is not packaged in aerynOS repos (skipping; qt6ct handles Qt6 theming)"
@@ -702,7 +704,6 @@ bootstrap_packages_aerynos() {
   moss_warn_if_system_model
 
   local -A installed_map=()
-  local pkg
   while IFS= read -r pkg; do
     [[ -n "$pkg" ]] && installed_map["$pkg"]=1
   done < <(moss_list_pkgs --installed)
@@ -767,37 +768,6 @@ bootstrap_packages() {
 
   # Ensure screenshots directory referenced by niri exists
   run mkdir -p -- "$HOME/Pictures/Screenshots"
-}
-
-bootstrap_dux_services() {
-  section "Enabling Dux companion services"
-
-  if ! has_cmd systemctl; then
-    return
-  fi
-
-  if ! systemctl --user list-unit-files >/dev/null 2>&1; then
-    warn "systemd user session not available; enable companion services after login:"
-    info "  systemctl --user enable --now dfiles.service dsearch.service"
-    return
-  fi
-
-  local svc
-  for svc in dfiles.service dsearch.service; do
-    if ! systemctl --user list-unit-files "$svc" --no-legend 2>/dev/null | grep -q "^${svc}"; then
-      continue
-    fi
-
-    if systemctl --user is-enabled "$svc" >/dev/null 2>&1; then
-      ok "$svc already enabled"
-    elif [[ "$DRY_RUN" == true ]]; then
-      run systemctl --user enable "$svc"
-    elif systemctl --user enable "$svc" >/dev/null 2>&1; then
-      ok "Enabled $svc"
-    else
-      warn "Could not enable $svc; run: systemctl --user enable $svc"
-    fi
-  done
 }
 
 bootstrap_anilist_updater() {
@@ -1229,7 +1199,7 @@ main() {
     process_package "$pkg"
   done
 
-  # 3. Post-link setup: tools that write into linked config dirs, fonts, services.
+  # 3. Post-link setup: tools that write into linked config dirs, fonts, etc.
   if [[ "$MODE" == "install" && "$SKIP_DEPS" == false ]]; then
     if [[ "$has_zsh" == true ]]; then
       bootstrap_zsh_deps
@@ -1245,9 +1215,6 @@ main() {
     fi
     if [[ "$is_full_install" == true || "$PERSONAL" == true ]]; then
       bootstrap_shared_proton
-    fi
-    if [[ "$has_desktop" == true ]]; then
-      bootstrap_dux_services
     fi
     if [[ "$is_full_install" == true ]]; then
       check_tools

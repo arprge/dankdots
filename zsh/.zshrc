@@ -156,11 +156,43 @@ alias fup="flatpak update"
 alias fin="flatpak install"
 
 # eza aliases (icons need a Nerd Font, which is installed)
+# --binary: sizes in Ki/Mi/Gi (1024-based) instead of eza's default k/M/G.
+# A bare number with no suffix (e.g. `17`, `512`) means that many bytes
+# (< 1 KiB) -- eza/GNU ls never append a unit to byte-sized files.
+# --total-size: `ls -l`/`ll` show recursive directory totals instead of
+# the directory entry size. eza computes it eagerly (walks every subdir)
+# even in grid/tree view -- 5ms plain `ls` in ~ became 5.7s -- so `ls`
+# only passes it when a long flag is present, and `lt` (no size column
+# in tree view) omits it entirely. `ls -l` in huge trees (e.g. ~) still
+# pays the walk; use `eza -l` directly to bypass.
+unalias ls 2>/dev/null # drop Oh My Zsh's `ls` alias (must precede the if-block: zsh parses it whole before executing)
 if (( $+commands[eza] )); then
-  alias ls='eza --icons=auto --group-directories-first'
-  alias ll='eza -lah --icons=auto --group-directories-first --git'
-  alias la='eza -a --icons=auto --group-directories-first'
-  alias lt='eza --tree --level=2 --icons=auto'
+  ls() {
+    local arg has_long=0
+    for arg in "$@"; do
+      case "$arg" in
+        --) break ;;
+        --long) has_long=1 ;;
+        -[!-]*)
+          [[ "$arg" == *l* ]] && has_long=1
+          ;;
+      esac
+    done
+    if (( has_long )); then
+      eza --icons=auto --group-directories-first --total-size --binary "$@"
+    else
+      eza --icons=auto --group-directories-first --binary "$@"
+    fi
+  }
+  alias ll='eza -lah --icons=auto --group-directories-first --git --total-size --binary'
+  alias la='ls -a'
+  alias lt='eza --tree --level=2 --icons=auto --binary'
+else
+  # GNU/BSD ls fallback: -h = human-readable sizes by default.
+  # (coreutils ls cannot show recursive directory totals in -l view.)
+  alias ls='ls -h'
+  alias ll='ls -lah'
+  alias la='ls -ha'
 fi
 
 # bat as a pager-less cat replacement
@@ -241,3 +273,6 @@ export PATH="/home/nkaet/.local/bin:$PATH"
 #micro
 export MICRO_TRUECOLOR=1
 export PATH="$HOME/.cargo/bin:$PATH"
+
+# moonbit
+export PATH="$HOME/.moon/bin:$PATH"

@@ -166,6 +166,13 @@ window-rule {
     open-floating false
 }
 
+// @id=wr_1797535953229731321 @name=ai.storyteller.deckcraft
+window-rule {
+    match app-id="^ai.storyteller.deckcraft$"
+    default-column-width { fixed 1200; }
+    scroll-factor 1.82
+}
+
 // @id=dms-window-opaque @name=DMS Window Opaque
 window-rule {
     match app-id="^(dev\\.duxlabs\\.shell|com\\.danklinux\\.dms)$"

@@ -17,13 +17,13 @@
    "icon": ""
   },
   {
-   "path": "@HOME@/Documents/University/Assignments",
-   "label": "Assignments",
+   "path": "@HOME@/Documents",
+   "label": "Documents",
    "icon": ""
   },
   {
-   "path": "@HOME@/Documents",
-   "label": "Documents",
+   "path": "@HOME@/Documents/University",
+   "label": "University",
    "icon": ""
   },
   {
@@ -44,11 +44,6 @@
   {
    "path": "@HOME@/Pictures/Screenshots",
    "label": "Screenshots",
-   "icon": ""
-  },
-  {
-   "path": "@HOME@/Music",
-   "label": "Music",
    "icon": ""
   },
   {

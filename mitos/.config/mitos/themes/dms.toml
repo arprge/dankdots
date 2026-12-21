@@ -127,9 +127,9 @@
 
 [palette]
 # Dynamic matugen colors
-dms_primary = "#c0c7cd"
-dms_surface = "#191a1b"
-dms_selection = "#464d52"
+dms_primary = "#d2c4b4"
+dms_surface = "#1c1917"
+dms_selection = "#544a3e"
 
 # Base46 chocolate palette
 white = "#cdc0ad"

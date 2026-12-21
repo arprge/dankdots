@@ -237,8 +237,8 @@ binds {
     Mod+MouseBack { focus-column-left; }
     Mod+MouseForward { focus-column-right; }
     Mod+Ctrl+0 { set-column-width "87%"; }
-    Mod+Ctrl+9 { set-column-width "50%"; }
-    Mod+Ctrl+8 { set-column-width "63%"; }
+    Mod+Ctrl+9 { set-column-width "63%"; }
+    Mod+Ctrl+8 { set-column-width "50%"; }
     Mod+Ctrl+7 { set-column-width "37%"; }
 }
 

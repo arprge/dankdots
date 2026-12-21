@@ -6,5 +6,5 @@ image_quality = 90
 [opener]
 edit = [
 	{ run = 'fresh %s', block = true, desc = "fresh" },
-	{ run = 'for f in %s; do dms ipc call notepad openFile "$f"; done', orphan = true, desc = "DMS Notepad" },
+	{ run = 'dedit %s', orphan = true, desc = "Dux Edit" },
 ]

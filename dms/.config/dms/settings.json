@@ -72,8 +72,6 @@
   "monoFontFamily": "GoogleSansCode Nerd Font",
   "fontWeight": 500,
   "fontScale": 1.18,
-  "notepadLastCustomTransparency": 0.88,
-  "notepadUseCompositorGap": true,
   "acMonitorTimeout": 600,
   "acLockTimeout": 900,
   "acSuspendTimeout": 1200,
@@ -83,7 +81,7 @@
   "batteryLockTimeout": 180,
   "batterySuspendTimeout": 600,
   "batteryPostLockMonitorTimeout": 15,
-  "batteryChargeLimit": 88,
+  "batteryChargeLimit": 100,
   "batteryNotifyChargeLimit": true,
   "batteryCriticalThreshold": 18,
   "batteryLowThreshold": 33,
@@ -550,6 +548,9 @@
     }
   ],
   "builtInPluginSettings": {
+    "dms_notepad": {
+      "enabled": false
+    },
     "dms_settings_search": {
       "trigger": "?"
     },
@@ -568,7 +569,7 @@
   "frameThickness": 6,
   "frameRounding": 14,
   "frameBarSize": 26,
-  "configVersion": 50,
+  "configVersion": 52,
   "lockScreenWidgetInstances": [
     {
       "id": "lock_clock",
@@ -839,8 +840,7 @@
   "blurBorderSeeded": true,
   "dashOptions": {
     "media": {
-      "animatedArt": true,
-      "titleFont": "display"
+      "animatedArt": true
     },
     "overview": {
       "panelRows": 4
@@ -1150,7 +1150,6 @@
   "notificationHistoryMaxCount": 70,
   "notificationCompactMode": false,
   "notificationTimeoutLow": 5000,
-  "notepadAutoSave": true,
   "dankLauncherV2Size": "compact",
   "modalDarkenBackground": true,
   "dankLauncherV2BorderEnabled": true,
@@ -1193,8 +1192,6 @@
   "osdDoNotDisturbEnabled": true,
   "osdWorkspaceEnabled": false,
   "iconFolderRecolor": true,
-  "notepadShowLineNumbers": false,
-  "notepadTransparencyOverride": 0.88,
   "weatherProviders": [
     {
       "id": "openmeteo",
@@ -1208,15 +1205,7 @@
   "screenCornersEnabled": false,
   "matugenTemplateGhostty": true,
   "matugenTemplateWezterm": true,
-  "batteryPopoutColor": "primary",
-  "batteryPopoutCompact": false,
   "batteryPopoutStyle": "card",
-  "batteryPopoutDetailsLayout": "grid",
-  "batteryPopoutDetails": [
-    "health",
-    "capacity",
-    "power"
-  ],
   "batteryPopoutPowerStyle": "circle",
-  "batteryPopoutDevicesLayout": "bars"
+  "displayNameMode": "system"
 }
