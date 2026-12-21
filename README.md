@@ -54,7 +54,7 @@ cd ~/dankdots
 | Flag | Description |
 |---|---|
 | `./install.sh --dry-run` | preview every change without modifying anything |
-| `./install.sh --me` | include personal `.gitconfig`, `dsearch` low-CPU override, `mimeapps.list`, laptop display profile (`outputs.kdl`), and Lutris & ProtonPlus |
+| `./install.sh --me` | include personal `.gitconfig`, `dsearch` low-CPU override, `mimeapps.list`, laptop display profile (`outputs.kdl`), Lutris & ProtonPlus, and `moss-extra-packages` on aerynOS |
 | `./install.sh zsh kitty niri` | install specific packages only |
 | `./install.sh --sync` | pull live edits from `$HOME` back into the repo |
 | `./install.sh --unlink` | remove symlinks and rendered files created by the installer |

@@ -171,7 +171,7 @@ Running ./$prog with no arguments installs the full Dux shell stack
 and links all desktop/shell configs (skipping personal identity configs like git).
 
 Options:
-      --me, --personal  Include personal configs (git, dsearch low-CPU override, mimeapps) and gaming apps (Lutris, ProtonPlus)
+      --me, --personal  Include personal configs (git, dsearch low-CPU override, mimeapps), gaming apps (Lutris, ProtonPlus), and moss-extra-packages on aerynOS
   -n, --dry-run         Preview changes without modifying anything
   -v, --verbose         Print each command before running it
   -l, --list            List available packages and exit
@@ -527,11 +527,126 @@ moss_warn_if_system_model() {
   fi
 }
 
+strip_ansi() {
+  sed -E $'s/\x1b\\[[0-9;]*m//g'
+}
+
 moss_list_pkgs() {
   local filter="$1"
   NO_COLOR=1 moss pkg list "$filter" 2>/dev/null \
-    | sed -E $'s/\x1b\\[[0-9;]*m//g' \
+    | strip_ansi \
     | awk 'NF >= 2 { print $1 }' || true
+}
+
+# Look up a moss repo by exact URI first, then by ID.
+# Prints "<match>\t<id>\t<disabled>" where match is "url" or "name", disabled is 0 or 1.
+moss_find_repo() {
+  local target_name="$1" target_url="$2"
+  NO_COLOR=1 moss repo list 2>/dev/null \
+    | strip_ansi \
+    | awk -v tname="$target_name" -v turl="$target_url" '
+        /^[[:space:]]*-[[:space:]]+/ {
+          sub(/^[[:space:]]*-[[:space:]]+/, "")
+          eq = index($0, " = ")
+          if (eq == 0) next
+          id = substr($0, 1, eq - 1)
+          rest = substr($0, eq + 3)
+          disabled = 0
+          if (rest ~ / \(disabled\)$/) {
+            disabled = 1
+            sub(/ \(disabled\)$/, "", rest)
+          }
+          sub(/ \[[0-9]+\]$/, "", rest)
+          if (rest == turl) {
+            printf "url\t%s\t%d\n", id, disabled
+            found = 1
+            exit
+          }
+          if (id == tname) {
+            name_hit = id "\t" disabled
+          }
+        }
+        END {
+          if (!found && name_hit != "") {
+            printf "name\t%s\n", name_hit
+          }
+        }' || true
+}
+
+# Check installed/available packages and install any missing ones via moss.
+# Usage: moss_install_packages [--refresh all|none|<repo>] <label> <pkg...>
+moss_install_packages() {
+  local refresh="all"
+  if [[ "${1:-}" == "--refresh" ]]; then
+    refresh="$2"
+    shift 2
+  fi
+  local label="$1"
+  shift
+  local pkgs=("$@")
+
+  moss_warn_if_system_model
+
+  local -A installed_map=()
+  local pkg
+  while IFS= read -r pkg; do
+    [[ -n "$pkg" ]] && installed_map["$pkg"]=1
+  done < <(moss_list_pkgs --installed)
+
+  local missing_pkgs=()
+  for pkg in "${pkgs[@]}"; do
+    [[ -n "${installed_map[$pkg]:-}" ]] && continue
+    missing_pkgs+=("$pkg")
+  done
+
+  if (( ${#missing_pkgs[@]} == 0 )); then
+    ok "All $label already installed"
+    return 0
+  fi
+
+  if [[ "$refresh" != "none" ]]; then
+    local update_cmd=(sudo moss repo update)
+    if [[ "$refresh" == "all" ]]; then
+      [[ "$DRY_RUN" == false ]] && info "Refreshing moss repositories..."
+    else
+      update_cmd+=("$refresh")
+      [[ "$DRY_RUN" == false ]] && info "Refreshing moss repository '$refresh'..."
+    fi
+    run "${update_cmd[@]}"
+  fi
+
+  if [[ "$DRY_RUN" == true ]]; then
+    run sudo moss -y pkg add "${missing_pkgs[@]}"
+    return 0
+  fi
+
+  local -A avail_map=()
+  while IFS= read -r pkg; do
+    [[ -n "$pkg" ]] && avail_map["$pkg"]=1
+  done < <(moss_list_pkgs --available)
+
+  local installable_pkgs=() unavailable_pkgs=()
+  if (( ${#avail_map[@]} > 0 )); then
+    for pkg in "${missing_pkgs[@]}"; do
+      if [[ -n "${avail_map[$pkg]:-}" ]]; then
+        installable_pkgs+=("$pkg")
+      else
+        unavailable_pkgs+=("$pkg")
+      fi
+    done
+  else
+    installable_pkgs=("${missing_pkgs[@]}")
+  fi
+
+  if (( ${#unavailable_pkgs[@]} > 0 )); then
+    warn "Packages not currently in enabled moss repos (skipping): ${unavailable_pkgs[*]}"
+  fi
+
+  if (( ${#installable_pkgs[@]} > 0 )); then
+    info "Installing missing $label via moss: ${installable_pkgs[*]}"
+    run sudo moss -y pkg add "${installable_pkgs[@]}"
+    ok "Installed $label"
+  fi
 }
 
 install_sys_pkg() {
@@ -683,7 +798,7 @@ bootstrap_packages_fedora() {
 }
 
 bootstrap_packages_aerynos() {
-  local pkgs=() pkg
+  local pkgs=()
   mapfile -t pkgs < <(companion_packages)
   pkgs+=(starship yazi adw-gtk3 adwaita-fonts)
   [[ "${INSTALL_FRESH:-false}" == true ]] && pkgs+=(fresh)
@@ -701,60 +816,7 @@ bootstrap_packages_aerynos() {
     return 0
   fi
 
-  moss_warn_if_system_model
-
-  local -A installed_map=()
-  while IFS= read -r pkg; do
-    [[ -n "$pkg" ]] && installed_map["$pkg"]=1
-  done < <(moss_list_pkgs --installed)
-
-  local missing_pkgs=()
-  for pkg in "${pkgs[@]}"; do
-    [[ -n "${installed_map[$pkg]:-}" ]] && continue
-    missing_pkgs+=("$pkg")
-  done
-
-  if (( ${#missing_pkgs[@]} == 0 )); then
-    ok "All companion & CLI packages already installed"
-    return 0
-  fi
-
-  if [[ "$DRY_RUN" == true ]]; then
-    run sudo moss repo update
-    run sudo moss -y pkg add "${missing_pkgs[@]}"
-    return 0
-  fi
-
-  info "Refreshing moss repositories..."
-  run sudo moss repo update
-
-  local -A avail_map=()
-  while IFS= read -r pkg; do
-    [[ -n "$pkg" ]] && avail_map["$pkg"]=1
-  done < <(moss_list_pkgs --available)
-
-  local installable_pkgs=() unavailable_pkgs=()
-  if (( ${#avail_map[@]} > 0 )); then
-    for pkg in "${missing_pkgs[@]}"; do
-      if [[ -n "${avail_map[$pkg]:-}" ]]; then
-        installable_pkgs+=("$pkg")
-      else
-        unavailable_pkgs+=("$pkg")
-      fi
-    done
-  else
-    installable_pkgs=("${missing_pkgs[@]}")
-  fi
-
-  if (( ${#unavailable_pkgs[@]} > 0 )); then
-    warn "Packages not currently in enabled moss repos (skipping): ${unavailable_pkgs[*]}"
-  fi
-
-  if (( ${#installable_pkgs[@]} > 0 )); then
-    info "Installing missing packages via moss: ${installable_pkgs[*]}"
-    run sudo moss -y pkg add "${installable_pkgs[@]}"
-    ok "Installed companion & CLI packages"
-  fi
+  moss_install_packages "companion & CLI packages" "${pkgs[@]}"
 }
 
 bootstrap_packages() {
@@ -921,7 +983,68 @@ bootstrap_shared_proton() {
   ok "Installed Proton-CachyOS Latest (${tag}) into $target_dir (shared by Steam, Lutris & ProtonPlus)"
 }
 
+bootstrap_moss_extra_packages() {
+  local repo_name="extra"
+  local repo_url="https://arprge.gitlab.io/moss-extra-packages/stone.index"
+  local repo_desc="extra packages"
+  local extra_pkgs=(
+    thinkfan
+    mitos-bin
+    qview-c
+    sunbird
+    helium-bin
+    zen-browser-bin
+    gdu
+    gum
+    tealdeer
+  )
+
+  section "Enabling moss-extra-packages & installing personal packages"
+
+  if ! has_cmd moss; then
+    if [[ "$DRY_RUN" == true ]]; then
+      info "[dry-run] moss not found locally; on aerynOS would run:"
+      run sudo moss repo add "$repo_name" "$repo_url" -p 0 -c "$repo_desc"
+      run sudo moss -y pkg add "${extra_pkgs[@]}"
+      return 0
+    fi
+    warn "moss not found; skipping moss-extra-packages setup"
+    return 0
+  fi
+
+  moss_warn_if_system_model
+
+  local match="" matched_id="" matched_disabled="" refresh="none"
+  IFS=$'\t' read -r match matched_id matched_disabled < <(moss_find_repo "$repo_name" "$repo_url") || true
+
+  if [[ "$match" == "url" ]]; then
+    if [[ "$matched_disabled" == "1" ]]; then
+      if [[ "$DRY_RUN" == false ]]; then
+        info "Enabling moss repo '$matched_id'..."
+      fi
+      run sudo moss repo enable "$matched_id"
+    else
+      ok "moss repo '$matched_id' already configured and enabled"
+      refresh="$matched_id"
+    fi
+  elif [[ "$match" == "name" ]]; then
+    warn "moss repo '$matched_id' already exists with a different URL; skipping repo add"
+  else
+    if [[ "$DRY_RUN" == false ]]; then
+      info "Adding moss repo '$repo_name' ($repo_url)..."
+    fi
+    # `moss repo add` enables and refreshes the new repository automatically.
+    run sudo moss repo add "$repo_name" "$repo_url" -p 0 -c "$repo_desc"
+  fi
+
+  moss_install_packages --refresh "$refresh" "moss-extra-packages" "${extra_pkgs[@]}"
+}
+
 bootstrap_personal_apps() {
+  if [[ "$DISTRO" == "aerynos" ]]; then
+    bootstrap_moss_extra_packages
+  fi
+
   section "Installing personal gaming apps (Lutris, ProtonPlus)"
 
   install_sys_pkg lutris
