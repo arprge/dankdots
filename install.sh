@@ -13,6 +13,7 @@ PERSONAL=false
 MODE="install"
 DISTRO=""
 MOSS_MODEL_WARNED=false
+ARCH_SYNCED=false
 REQUESTED_PACKAGES=()
 SELECTED_PACKAGES=()
 INSTALL_NVIM=false
@@ -75,12 +76,12 @@ detect_distro() {
   local override="${DANKDOTS_DISTRO:-}"
   if [[ -n "$override" ]]; then
     case "${override,,}" in
-      fedora|aerynos)
+      fedora|aerynos|arch)
         DISTRO="${override,,}"
         return 0
         ;;
       *)
-        die "Unsupported DANKDOTS_DISTRO: $override (expected: fedora, aerynos)"
+        die "Unsupported DANKDOTS_DISTRO: $override (expected: fedora, aerynos, arch)"
         ;;
     esac
   fi
@@ -98,18 +99,22 @@ detect_distro() {
   fi
 
   case "$id" in
-    aerynos|serpentos) DISTRO="aerynos"; return 0 ;;
-    fedora)            DISTRO="fedora"; return 0 ;;
+    aerynos|serpentos)                                     DISTRO="aerynos"; return 0 ;;
+    fedora)                                                DISTRO="fedora"; return 0 ;;
+    arch|cachyos|endeavouros|manjaro|garuda|artix|arcolinux) DISTRO="arch"; return 0 ;;
   esac
 
   case " $id_like " in
     *" fedora "*) DISTRO="fedora"; return 0 ;;
+    *" arch "*)   DISTRO="arch"; return 0 ;;
   esac
 
   if has_cmd moss; then
     DISTRO="aerynos"
   elif has_cmd dnf; then
     DISTRO="fedora"
+  elif has_cmd pacman; then
+    DISTRO="arch"
   else
     DISTRO="unknown"
   fi
@@ -166,12 +171,12 @@ usage() {
   cat <<EOF
 Usage: $prog [OPTIONS] [PACKAGE...]
 
-Install, unlink, or sync dankdots (Fedora / aerynOS + Niri + Dux shell).
+Install, unlink, or sync dankdots (Fedora / aerynOS / Arch Linux + Niri + Dux shell).
 Running ./$prog with no arguments installs the full Dux shell stack
 and links all desktop/shell configs (skipping personal identity configs like git).
 
 Options:
-      --me, --personal  Include personal configs (git, dsearch low-CPU override, mimeapps), gaming apps (Lutris, ProtonPlus), and moss-extra-packages on aerynOS
+      --me, --personal  Include personal configs (git, mimeapps, display profiles), gaming apps (Lutris, ProtonPlus), and moss-extra-packages on aerynOS
   -n, --dry-run         Preview changes without modifying anything
   -v, --verbose         Print each command before running it
   -l, --list            List available packages and exit
@@ -184,11 +189,11 @@ Options:
 
 Environment:
   DANKDOTS_DIR          Override checkout location (default: script directory)
-  DANKDOTS_DISTRO       Override auto-detected distro (fedora | aerynos)
+  DANKDOTS_DISTRO       Override auto-detected distro (fedora | aerynos | arch)
   NO_COLOR              Disable colored output
 
 Examples:
-  ./$prog                # Full Dux shell setup (auto-detects Fedora or aerynOS)
+  ./$prog                # Full Dux shell setup (auto-detects Fedora, aerynOS, or Arch)
   ./$prog --me           # Full setup + personal git config & gaming apps
   ./$prog --dry-run      # Preview full install
   ./$prog zsh kitty niri # Install only zsh, kitty, and niri
@@ -203,7 +208,7 @@ discover_packages() {
   for dir in "$REPO_DIR"/*/; do
     [[ -d "$dir" ]] || continue
     name="$(basename -- "$dir")"
-    [[ "$name" == ".git" || "$name" == "archive" ]] && continue
+    [[ "$name" == ".git" || "$name" == "archive" || "$name" == "ly" ]] && continue
     printf '%s\n' "$name"
   done | sort
 }
@@ -658,6 +663,23 @@ moss_install_packages() {
   fi
 }
 
+find_aur_helper() {
+  if has_cmd paru; then
+    printf 'paru\n'
+  elif has_cmd yay; then
+    printf 'yay\n'
+  fi
+}
+
+arch_sync_if_safe() {
+  if [[ "$ARCH_SYNCED" == true ]]; then
+    return 0
+  fi
+  ARCH_SYNCED=true
+  [[ "$DRY_RUN" == false ]] && info "Syncing Arch repositories and upgrading system packages (avoids partial upgrades)..."
+  run sudo pacman -Syu --noconfirm
+}
+
 install_sys_pkg() {
   local pkg="$1"
   local bin="${2:-$1}"
@@ -697,6 +719,22 @@ install_sys_pkg() {
         warn "moss not found; please install $pkg manually"
       fi
       ;;
+    arch)
+      if has_cmd pacman; then
+        arch_sync_if_safe
+        if [[ "$DRY_RUN" == false ]]; then
+          info "Installing $pkg via pacman..."
+        fi
+        run sudo pacman -S --needed --noconfirm "$pkg"
+        if [[ "$DRY_RUN" == false ]]; then
+          ok "Installed $pkg"
+        fi
+      elif [[ "$DRY_RUN" == true ]]; then
+        run sudo pacman -S --needed --noconfirm "$pkg"
+      else
+        warn "pacman not found; please install $pkg manually"
+      fi
+      ;;
     *)
       warn "Unsupported package manager ($DISTRO); please install $pkg manually"
       ;;
@@ -715,15 +753,19 @@ bootstrap_dux_shell() {
   if [[ "$DRY_RUN" == true ]]; then
     if [[ "$DISTRO" == "aerynos" ]] && has_cmd moss; then
       moss_sync_if_safe
+    elif [[ "$DISTRO" == "arch" ]] && has_cmd pacman; then
+      arch_sync_if_safe
     fi
     info "[dry-run] would run official Dux shell installer: $installer_url"
     return
   fi
 
-  # Sync aerynOS before duxinstall runs `moss repo update && moss pkg add niri ...`
-  # so new packages cannot pull in a newer ABI against older system libraries.
+  # Sync rolling distros before duxinstall adds packages so partial upgrades
+  # cannot cause ABI mismatches against older system libraries.
   if [[ "$DISTRO" == "aerynos" ]] && has_cmd moss; then
     moss_sync_if_safe
+  elif [[ "$DISTRO" == "arch" ]] && has_cmd pacman; then
+    arch_sync_if_safe
   fi
 
   if ! has_cmd curl; then
@@ -837,12 +879,89 @@ bootstrap_packages_aerynos() {
   moss_install_packages "companion & CLI packages" "${pkgs[@]}"
 }
 
+bootstrap_packages_arch() {
+  local pkgs=() aur_pkgs=(darkly-bin)
+  mapfile -t pkgs < <(companion_packages)
+  pkgs+=(starship yazi adw-gtk-theme adwaita-fonts)
+  [[ "${INSTALL_FRESH:-false}" == true ]] && aur_pkgs+=(fresh-editor-bin)
+
+  local aur_helper=""
+  aur_helper="$(find_aur_helper || true)"
+
+  if ! has_cmd pacman; then
+    if [[ "$DRY_RUN" == true ]]; then
+      info "[dry-run] pacman not found locally; on Arch Linux would run:"
+      arch_sync_if_safe
+      run sudo pacman -S --needed --noconfirm "${pkgs[@]}"
+      if [[ -n "$aur_helper" ]]; then
+        run "$aur_helper" -S --needed --noconfirm "${aur_pkgs[@]}"
+      else
+        info "[dry-run] AUR packages (if paru/yay is installed): ${aur_pkgs[*]}"
+      fi
+      return 0
+    fi
+    warn "pacman not found; skipping automatic Arch Linux package installation"
+    return 0
+  fi
+
+  local missing_pkgs=() missing_aur=() pkg
+  for pkg in "${pkgs[@]}"; do
+    pacman -Qq "$pkg" >/dev/null 2>&1 && continue
+    missing_pkgs+=("$pkg")
+  done
+
+  for pkg in "${aur_pkgs[@]}"; do
+    case "$pkg" in
+      darkly-bin)
+        if pacman -Qq darkly-bin >/dev/null 2>&1 || pacman -Qq darkly >/dev/null 2>&1; then
+          continue
+        fi
+        ;;
+      fresh-editor-bin)
+        if pacman -Qq fresh-editor-bin >/dev/null 2>&1 || pacman -Qq fresh-editor >/dev/null 2>&1 || has_cmd fresh; then
+          continue
+        fi
+        ;;
+      *)
+        pacman -Qq "$pkg" >/dev/null 2>&1 && continue
+        ;;
+    esac
+    missing_aur+=("$pkg")
+  done
+
+  if (( ${#missing_pkgs[@]} == 0 )); then
+    ok "All official companion & CLI packages already installed"
+  else
+    arch_sync_if_safe
+    [[ "$DRY_RUN" == false ]] && info "Installing missing packages via pacman: ${missing_pkgs[*]}"
+    run sudo pacman -S --needed --noconfirm "${missing_pkgs[@]}"
+    [[ "$DRY_RUN" == false ]] && ok "Installed companion & CLI packages"
+  fi
+
+  if (( ${#missing_aur[@]} == 0 )); then
+    ok "All AUR packages already installed"
+  elif [[ "$EUID" -eq 0 ]]; then
+    warn "Running as root; skipping AUR packages (${missing_aur[*]}). Install as a regular user with paru or yay."
+  elif [[ -z "$aur_helper" ]]; then
+    warn "No AUR helper (paru/yay) found; skipping AUR packages: ${missing_aur[*]}"
+    info "Install them later with: paru -S --needed ${missing_aur[*]} (or yay)"
+  else
+    [[ "$DRY_RUN" == false ]] && info "Installing AUR packages via ${aur_helper}: ${missing_aur[*]}"
+    if ! run "$aur_helper" -S --needed --noconfirm "${missing_aur[@]}"; then
+      warn "Some AUR packages failed to install via ${aur_helper}; continuing with dotfile linking"
+    elif [[ "$DRY_RUN" == false ]]; then
+      ok "Installed AUR packages"
+    fi
+  fi
+}
+
 bootstrap_packages() {
   section "Installing companion & CLI packages"
 
   case "$DISTRO" in
     fedora)  bootstrap_packages_fedora ;;
     aerynos) bootstrap_packages_aerynos ;;
+    arch)    bootstrap_packages_arch ;;
     *)       warn "Unsupported distro ($DISTRO); skipping automatic system package installation" ;;
   esac
 
@@ -852,10 +971,14 @@ bootstrap_packages() {
 
 bootstrap_anilist_updater() {
   section "Installing latest mpv-anilist-updater"
+  local repo_url="https://github.com/AzuredBlue/mpv-anilist-updater"
   local installer_url="https://raw.githubusercontent.com/AzuredBlue/mpv-anilist-updater/main/installers/unix.sh"
+  local target_dir="${HOME}/.config/mpv/scripts/mpv-anilist-updater"
+  local version_file="${target_dir}/.installed-version"
+  local installed_tag="" latest_tag=""
 
   if [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] would run the upstream installer: $installer_url"
+    info "[dry-run] would check latest mpv-anilist-updater release and run $installer_url if outdated"
     return
   fi
 
@@ -864,10 +987,30 @@ bootstrap_anilist_updater() {
     return
   fi
 
+  if [[ ! -d "${target_dir}/.git" && -f "${target_dir}/main.lua" && -f "$version_file" ]]; then
+    IFS= read -r installed_tag < "$version_file" || true
+  fi
+
+  latest_tag="$(curl -fsSI "$repo_url/releases/latest" 2>/dev/null | tr -d '\r' | awk 'tolower($1) == "location:" { sub(".*/releases/tag/", "", $2); print $2 }' || true)"
+
+  if [[ -n "$latest_tag" && -n "$installed_tag" && "$installed_tag" == "$latest_tag" ]]; then
+    ok "mpv-anilist-updater already up to date (${installed_tag})"
+    return
+  fi
+
+  if [[ -z "$latest_tag" && -f "${target_dir}/main.lua" ]]; then
+    warn "Could not check latest mpv-anilist-updater release; keeping existing install"
+    return
+  fi
+
   # Download to a file first (as in bootstrap_dux_shell), then run it.
   # The dots link ~/.config/mpv, so always target that directory. Without this,
   # the upstream installer prefers a Flatpak/Snap mpv config when one exists.
-  info "Fetching the latest release from GitHub..."
+  if [[ -n "$installed_tag" && -n "$latest_tag" ]]; then
+    info "Updating mpv-anilist-updater (${installed_tag} -> ${latest_tag})..."
+  else
+    info "Fetching the latest release from GitHub..."
+  fi
   local tmp_installer
   tmp_installer="$(mktemp)"
   register_tmp "$tmp_installer"
@@ -877,7 +1020,16 @@ bootstrap_anilist_updater() {
   fi
 
   if MPV_CONFIG_DIR="${HOME}/.config/mpv" /bin/bash "$tmp_installer"; then
-    ok "Installed latest mpv-anilist-updater"
+    if [[ -n "$latest_tag" && -d "$target_dir" && ! -d "${target_dir}/.git" ]]; then
+      printf '%s\n' "$latest_tag" > "$version_file"
+    fi
+    if [[ -n "$installed_tag" && -n "$latest_tag" ]]; then
+      ok "Updated mpv-anilist-updater (${installed_tag} -> ${latest_tag})"
+    elif [[ -n "$latest_tag" ]]; then
+      ok "Installed mpv-anilist-updater (${latest_tag})"
+    else
+      ok "Installed latest mpv-anilist-updater"
+    fi
   else
     warn "mpv-anilist-updater installation failed; mpv works without it"
   fi
@@ -1010,7 +1162,6 @@ bootstrap_moss_extra_packages() {
     mitos-bin
     qview-c
     sunbird
-    helium-bin
     zen-browser-bin
     gdu
     gum
@@ -1067,7 +1218,7 @@ bootstrap_personal_apps() {
 
   install_sys_pkg lutris
 
-  if ! has_cmd flatpak && [[ "$DISTRO" == "aerynos" ]]; then
+  if ! has_cmd flatpak && [[ "$DISTRO" == "aerynos" || "$DISTRO" == "arch" ]]; then
     install_sys_pkg flatpak
   fi
 
@@ -1159,6 +1310,7 @@ check_tools() {
     case "$DISTRO" in
       aerynos) info "Install them with moss (e.g., sudo moss pkg add ...)." ;;
       fedora)  info "Install them with dnf (e.g., sudo dnf install ...)." ;;
+      arch)    info "Install them with pacman (e.g., sudo pacman -S --needed ...)." ;;
       *)       info "Install them with your package manager." ;;
     esac
   fi
