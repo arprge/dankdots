@@ -53,8 +53,8 @@
   "useAutoLocation": false,
   "networkPreference": "wifi",
   "cursorSettings": {
-    "theme": "MacTahoe",
-    "size": 28,
+    "theme": "Adwaita",
+    "size": 24,
     "niri": {
       "hideWhenTyping": false,
       "hideAfterInactiveMs": 5000
@@ -274,15 +274,6 @@
               "id": "system",
               "on": true,
               "lowOnly": false
-            },
-            {
-              "id": "17:Alan's Buds3 Pro:0",
-              "on": false,
-              "icon": true,
-              "percent": true,
-              "lowOnly": false,
-              "name": "Alan's Buds3 Pro",
-              "iconName": "headset_mic"
             }
           ]
         },
@@ -531,20 +522,6 @@
         "italic": false,
         "showDigitalSeconds": false
       }
-    },
-    {
-      "id": "dw_1791132787980_3tmjj0m41",
-      "widgetType": "materialPlayer",
-      "name": "Material Player & Lyrics",
-      "enabled": true,
-      "config": {
-        "displayPreferences": [
-          "all"
-        ],
-        "showLyrics": false,
-        "lyricAlignment": "center",
-        "backgroundOpacity": 88
-      }
     }
   ],
   "builtInPluginSettings": {
@@ -591,7 +568,7 @@
         "autoPosition": false,
         "colorMode": "default",
         "customColor": "#ffffff",
-        "fontFamily": "STIX"
+        "fontFamily": "Bodoni Moda"
       }
     },
     {
@@ -682,7 +659,7 @@
         "autoPosition": false,
         "colorMode": "default",
         "customColor": "#ffffff",
-        "fontFamily": "Google Sans Flex"
+        "fontFamily": "Adwaita Sans"
       }
     },
     {
@@ -940,8 +917,7 @@
       "w": 4,
       "h": 1.5,
       "col": 0,
-      "row": 1,
-      "deviceName": "backlight:intel_backlight"
+      "row": 1
     },
     {
       "id": "volumeSlider",
@@ -1142,7 +1118,7 @@
   "density": "compact",
   "interfaceStyle": "expressive",
   "popupTransparency": 1,
-  "displayFontFamily": "DM Serif Display",
+  "displayFontFamily": "Bodoni Moda",
   "greeterPamExternallyManaged": true,
   "greeterEnableFprint": true,
   "greeterFollowLockScreen": false,
