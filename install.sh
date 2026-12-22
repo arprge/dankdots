@@ -573,6 +573,17 @@ moss_find_repo() {
         }' || true
 }
 
+moss_sync_if_safe() {
+  if [[ -f /etc/moss/system-model.kdl ]]; then
+    moss_warn_if_system_model
+    [[ "$DRY_RUN" == false ]] && info "Refreshing moss repositories (skipping 'moss sync' in model mode)..."
+    run sudo moss repo update
+  else
+    [[ "$DRY_RUN" == false ]] && info "Updating moss repositories and syncing system packages (avoids partial-upgrade ABI mismatches)..."
+    run sudo moss -y sync --update
+  fi
+}
+
 # Check installed/available packages and install any missing ones via moss.
 # Usage: moss_install_packages [--refresh all|none|<repo>] <label> <pkg...>
 moss_install_packages() {
@@ -605,14 +616,12 @@ moss_install_packages() {
   fi
 
   if [[ "$refresh" != "none" ]]; then
-    local update_cmd=(sudo moss repo update)
     if [[ "$refresh" == "all" ]]; then
-      [[ "$DRY_RUN" == false ]] && info "Refreshing moss repositories..."
+      moss_sync_if_safe
     else
-      update_cmd+=("$refresh")
       [[ "$DRY_RUN" == false ]] && info "Refreshing moss repository '$refresh'..."
+      run sudo moss repo update "$refresh"
     fi
-    run "${update_cmd[@]}"
   fi
 
   if [[ "$DRY_RUN" == true ]]; then
@@ -704,8 +713,17 @@ bootstrap_dux_shell() {
   fi
 
   if [[ "$DRY_RUN" == true ]]; then
+    if [[ "$DISTRO" == "aerynos" ]] && has_cmd moss; then
+      moss_sync_if_safe
+    fi
     info "[dry-run] would run official Dux shell installer: $installer_url"
     return
+  fi
+
+  # Sync aerynOS before duxinstall runs `moss repo update && moss pkg add niri ...`
+  # so new packages cannot pull in a newer ABI against older system libraries.
+  if [[ "$DISTRO" == "aerynos" ]] && has_cmd moss; then
+    moss_sync_if_safe
   fi
 
   if ! has_cmd curl; then
@@ -808,7 +826,7 @@ bootstrap_packages_aerynos() {
   if ! has_cmd moss; then
     if [[ "$DRY_RUN" == true ]]; then
       info "[dry-run] moss not found locally; on aerynOS would run:"
-      run sudo moss repo update
+      run sudo moss -y sync --update
       run sudo moss -y pkg add "${pkgs[@]}"
       return 0
     fi
