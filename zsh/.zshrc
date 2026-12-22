@@ -260,7 +260,7 @@ fi
 unset _zsh_cache_dir _starship_cache _zoxide_cache
 
 # bun completions
-[ -s "/home/nkaet/.bun/_bun" ] && source "/home/nkaet/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
@@ -268,7 +268,7 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/nkaet/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 #micro
 export MICRO_TRUECOLOR=1
