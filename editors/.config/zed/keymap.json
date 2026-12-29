@@ -6,18 +6,54 @@
 // To see the default key bindings run `zed: open default keymap`
 // from the command palette.
 [
+  // ========== Helix Normal ==========
   {
-    "context": "Workspace",
+    "context": "Editor && vim_mode == helix_normal && !menu",
     "bindings": {
-      // "shift shift": "file_finder::Toggle"
-    },
+      "ctrl-s": "workspace::Save",
+      "space m": "markdown::OpenPreviewToTheSide"
+    }
   },
+
+  // ========== Insert ==========
   {
     "context": "Editor && vim_mode == insert",
     "bindings": {
-      // "j k": "vim::NormalBefore"
-    },
+      "alt-z": "vim::SwitchToHelixNormalMode",
+      "ctrl-o": "vim::SwitchToHelixNormalMode",
+      "ctrl-s": [
+        "action::Sequence",
+        ["vim::SwitchToHelixNormalMode", "workspace::Save"]
+      ],
+      "ctrl-q": [
+        "action::Sequence",
+        ["vim::SwitchToHelixNormalMode", "pane::CloseActiveItem"]
+      ],
+      "alt-h": "editor::MoveLeft",
+      "alt-j": "editor::MoveDown",
+      "alt-k": "editor::MoveUp",
+      "alt-l": "editor::MoveRight",
+      "alt-w": "editor::MoveToNextWordEnd",
+      "alt-b": "editor::MoveToPreviousWordStart",
+      "alt-o": "editor::NewlineBelow",
+      "alt-u": "editor::Undo",
+      "alt-shift-u": "editor::Redo"
+    }
   },
+
+  // ========== Helix Select ==========
+  {
+    "context": "Editor && vim_mode == helix_select && !menu",
+    "bindings": {
+      "alt-z": "vim::SwitchToHelixNormalMode",
+      "ctrl-s": [
+        "action::Sequence",
+        ["vim::SwitchToHelixNormalMode", "workspace::Save"]
+      ]
+    }
+  },
+
+  // ========== Global ==========
   {
     "bindings": {
       "ctrl-e": "project_panel::Toggle"

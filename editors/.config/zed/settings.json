@@ -28,6 +28,46 @@
     }
   },
   "helix_mode": true,
+  "relative_line_numbers": "disabled",
+  "current_line_highlight": "all",
+  "format_on_save": "on",
+  "soft_wrap": "editor_width",
+  "indent_guides": {
+    "enabled": true
+  },
+  "vim": {
+    "cursor_shape": {
+      "normal": "block",
+      "insert": "bar",
+      "visual": "underline"
+    }
+  },
+  "file_types": {
+    "INI": [
+      "*.ini",
+      "*.cfg",
+      "*.properties",
+      "*.desktop",
+      "*.service",
+      "*.timer",
+      "*.socket",
+      "*.target",
+      "*.mount",
+      "*.path",
+      "*.automount",
+      "*.slice",
+      ".editorconfig"
+    ],
+    "Hyprlang": [
+      "*.hl",
+      "hypr*.conf"
+    ],
+    "Shell Script": [
+      "*.conf",
+      "*.cnf",
+      "*.rules"
+    ]
+  },
   "agent_ui_font_family": "Geist",
   "agent_ui_font_size": 18.5,
   "scrollbar": {
