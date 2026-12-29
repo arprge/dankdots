@@ -1,0 +1,52 @@
+# ========== DMS Colors ==========
+
+[colors]
+background = "#181a1bFF"
+text_primary = "#f0f1f4FF"
+text_muted = "#cbcccfFF"
+accent_primary = "#b0cadeFF"
+accent_secondary = "#bcc8d3FF"
+warning = "#c9daffFF"
+error = "#fa746fFF"
+insert_hint = "#c9daff80"
+backdrop = "#000000FF"
+
+[colors.border]
+focused = "#3d5566FF"
+unfocused = "#242629FF"
+outer = "#000000FF"
+
+[colors.overview]
+background_tint = "#00000088"
+badge = "#b0cadeFF"
+workspace_background = "#000000FF"
+
+[colors.tab_bar]
+background = "#181a1bFF"
+text = "#cbcccfFF"
+active = "#b0cadeFF"
+active_text = "#2b4353FF"
+active_unfocused = "#1d2022FF"
+active_unfocused_text = "#f0f1f4FF"
+urgent = "#fa746fFF"
+urgent_text = "#490006FF"
+
+[colors.title_bar]
+background = "#181a1bFF"
+background_unfocused = "#000000FF"
+text = "#f0f1f4FF"
+text_unfocused = "#cbcccfFF"
+close = "#fa746fFF"
+close_glyph = "#490006FF"
+close_glyph_hover = "#490006FF"
+maximize = "#b0cadeFF"
+maximize_glyph = "#2b4353FF"
+maximize_glyph_hover = "#2b4353FF"
+minimize = "#bcc8d3FF"
+minimize_glyph = "#36424aFF"
+minimize_glyph_hover = "#36424aFF"
+
+[[window_rule]]
+match.is_scratchpad = true
+border_color_focused = "#c9daffFF"
+border_color_unfocused = "#b8cdf7FF"

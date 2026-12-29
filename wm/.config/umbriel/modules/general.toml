@@ -1,0 +1,14 @@
+[general]
+show_cheatsheet = false
+xwayland = true
+xwayland_xsettings = true
+attach_modal_dialogs = true
+focus_on_activate = false
+
+[output.eDP-1]
+scale = 1.4
+position = [0, 0]
+
+[events]
+lid_close = "sh -c 'loginctl lock-session && umbriel msg dpms-off eDP-1'"
+lid_open = "umbriel msg dpms-on eDP-1"

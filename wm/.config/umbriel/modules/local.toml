@@ -1,0 +1,19 @@
+# ========== Layer Rules ==========
+[[layer_rule]]
+match.namespace = "^dms:(popout|context-menu|tooltip|dock-window-preview)$"
+blur_optimized = false
+
+[[layer_rule]]
+match.namespace = "^dms:(bar|popout|context-menu|tooltip|dock-window-preview)$"
+blur = false
+
+[appearance.blur]
+radius = 5
+passes = 3
+noise = 0.01
+
+[overview]
+background_blur = false
+
+[colors.overview]
+background_tint = "#000000aa"

@@ -1,0 +1,40 @@
+# Hyper-performant Zsh plugin stack via Sheldon
+# https://sheldon.cli.rs/
+# Regenerate lockfile after edits: `sheldon lock --update`
+
+shell = "zsh"
+
+[templates]
+defer = "{{ hooks?.pre | nl }}{% for file in files %}zsh-defer source \"{{ file }}\"\n{% endfor %}{{ hooks?.post | nl }}"
+
+# Async deferral engine (must load first, synchronously)
+[plugins.zsh-defer]
+github = "romkatv/zsh-defer"
+
+# Extra completion definitions (fpath is added before compinit in .zshrc)
+[plugins.zsh-completions]
+github = "zsh-users/zsh-completions"
+apply = ["fpath"]
+
+# Fuzzy Tab completion menu powered by fzf (must load after compinit)
+[plugins.fzf-tab]
+github = "Aloxaf/fzf-tab"
+
+# Fish-like ghost text suggestions (deferred for instant prompt)
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+apply = ["defer"]
+
+# Substring history search on Up/Down (deferred; binds after load)
+[plugins.zsh-history-substring-search]
+github = "zsh-users/zsh-history-substring-search"
+apply = ["defer"]
+hooks.post = """
+zsh-defer bindkey '^[[A' history-substring-search-up
+zsh-defer bindkey '^[[B' history-substring-search-down
+"""
+
+# Fast syntax highlighting (MUST be last)
+[plugins.fast-syntax-highlighting]
+github = "zdharma-continuum/fast-syntax-highlighting"
+apply = ["defer"]

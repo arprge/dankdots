@@ -1,0 +1,61 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "markdown_preview": {
+    "code_font_family": "Noto Sans Mono",
+    "font_family": "Noto Sans",
+    "font_size": 16.75
+  },
+  "agent_buffer_font_family": "Geist Mono",
+  "agent_buffer_font_size": 17.75,
+  "collaboration_panel": {
+    "button": false
+  },
+  "terminal": {
+    "font_size": 17.05,
+    "dock": "left"
+  },
+  "window_title_format": "${projectName}${separator}${fileName}",
+  "autosave": {
+    "after_delay": {
+      "milliseconds": 1000
+    }
+  },
+  "helix_mode": true,
+  "agent_ui_font_family": "Geist",
+  "agent_ui_font_size": 18.5,
+  "scrollbar": {
+    "axes": {
+      "horizontal": false,
+      "vertical": true
+    }
+  },
+  "scroll_sensitivity": 2.62,
+  "buffer_line_height": "comfortable",
+  "buffer_font_weight": 450.0,
+  "icon_theme": "Zed (Default)",
+  "cursor_animation": {
+    "enabled": true
+  },
+  "use_display_p3": false,
+  "text_rendering_mode": "subpixel",
+  "ui_font_weight": 400.0,
+  "ui_font_family": "IBM Plex Sans",
+  "buffer_font_family": "JetBrainsMono Nerd Font",
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "ui_font_size": 18.9,
+  "buffer_font_size": 16.75,
+  "theme": {
+    "mode": "dark",
+    "light": "Zedwaita Light",
+    "dark": "Ayu Mirage",
+  },
+}

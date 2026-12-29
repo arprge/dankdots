@@ -1,0 +1,7 @@
+# DMS Window Rules - managed by Dux Modular Shell
+# Do not edit manually; changes may be overwritten
+
+# @id=dms-window-opaque @name=DMS Window Opaque
+[[window_rule]]
+match.app_id = "^(dev\\.duxlabs\\.shell|com\\.danklinux\\.dms)$"
+opacity = 1.0

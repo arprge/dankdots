@@ -1,0 +1,42 @@
+[input]
+tiled_edge_resize = true
+
+[input.keyboard]
+layout = "us,ru"
+options = "grp:win_space_toggle"
+numlock_toggle = true
+repeat_delay = 300
+repeat_rate = 35
+track_layout = "global"
+
+[input.touchpad]
+enabled = true
+tap = true
+tap_and_drag = true
+natural_scroll = true
+disable_while_typing = true
+scroll_method = "two_finger"
+click_method = "clickfinger"
+sensitivity = 0.5
+accel_profile = "adaptive"
+scroll_factor = 0.5
+
+[input.touchpad.gestures.three_finger]
+left = "workspaces"
+right = "workspaces"
+up = "workspaces"
+down = "workspaces"
+
+[input.touchpad.gestures.four_finger]
+up = "overview"
+down = "overview_spread"
+
+[input.mouse]
+accel_profile = "adaptive"
+scroll_factor = 0.9
+
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.2
+hover_raises = false
+refocus_raises = true

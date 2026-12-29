@@ -1,0 +1,39 @@
+# ========== Languages ==========
+
+[[language]]
+name = "ini"
+file-types = [
+  "ini",
+  "cfg",
+  "properties",
+  "desktop",
+  "service",
+  "timer",
+  "socket",
+  "target",
+  "mount",
+  "path",
+  "automount",
+  "slice",
+  { glob = ".editorconfig" },
+]
+
+[[language]]
+name = "hyprlang"
+file-types = [
+  "hl",
+  { glob = "hypr*.conf" },
+]
+
+[[language]]
+name = "conf"
+scope = "source.conf"
+grammar = "bash"
+comment-token = "#"
+file-types = [
+  "conf",
+  "cnf",
+  "rules",
+  { glob = "*.conf" },
+]
+

@@ -1,0 +1,16 @@
+[include]
+files = [
+  "effects/oklch-border/effect.toml",
+  "effects/animation/lens-fall/effect.toml",
+  "effects/animation/unmelt/effect.toml",
+  "effects/animation/melt/effect.toml",
+  "modules/general.toml",
+  "modules/input.toml",
+  "modules/appearance.toml",
+  "modules/layout.toml",
+  "modules/keybinds.toml",
+  "modules/rules.toml",
+]
+
+[include.optional]
+files = ["dms.toml", "dms/layout.toml", "dms/cursor.toml", "modules/local.toml"]

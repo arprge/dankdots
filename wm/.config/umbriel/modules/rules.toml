@@ -1,0 +1,57 @@
+# ========== Window Rules ==========
+[[window_rule]]
+match.app_id = "^(kitty|kitty-yazi|kitty-tui|foot|alacritty|rio|com[.]mitchellh[.]ghostty|org[.]wezfurlong[.]wezterm|dev[.]duxlabs[.].*|com[.]danklinux[.]dms|xdg-desktop-portal.*|org[.]gnome[.]Nautilus|org[.]qbittorrent[.]qBittorrent|org[.]gnome[.]Calculator|galculator|blueman-manager|pavucontrol|org[.]pulseaudio[.]pavucontrol)$"
+blur = true
+
+[[window_rule]]
+match.app_id = "^kitty-yazi$"
+default_floating = true
+default_floating_size_px = { width = 915, height = 600 }
+
+[[window_rule]]
+match.app_id = "^kitty-tui$"
+default_floating = true
+default_floating_size_px = { width = 710, height = 465 }
+
+[[window_rule]]
+match.app_id = "^(xdg-desktop-portal|org[.]gnome[.]Calculator|galculator|blueman-manager)$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^dev[.]duxlabs[.]files$"
+match.title = "^(Open|Save|Select|Upload|Export|Import)"
+default_floating = true
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_pinned = true
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+default_focused = false
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^[Ss]team$"
+default_floating = false
+
+[[window_rule]]
+match.is_focused = false
+border_width = 1
+
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop$"
+default_floating = true
+default_pinned = true
+default_focused = false
+default_position = { x = 12, y = 12, anchor = "bottom_right" }
+border_width = 0
+block_capture = true
+
+[[window_rule]]
+match.app_id = "^steam_app_[0-9]+$"
+default_fullscreen = true
+opacity = 1.0
+
+[[window_rule]]
+match.app_id = "^(dev[.]duxlabs[.]shell|com[.]danklinux[.]dms)$"
+opacity = 1.0

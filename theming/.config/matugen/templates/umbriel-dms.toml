@@ -1,0 +1,52 @@
+# ========== DMS Colors ==========
+
+[colors]
+background = "{{colors.surface_container.dark.hex}}FF"
+text_primary = "{{colors.on_surface.dark.hex}}FF"
+text_muted = "{{colors.on_surface_variant.dark.hex}}FF"
+accent_primary = "{{colors.primary.dark.hex}}FF"
+accent_secondary = "{{colors.secondary.dark.hex}}FF"
+warning = "{{colors.tertiary.dark.hex}}FF"
+error = "{{colors.error.dark.hex}}FF"
+insert_hint = "{{colors.tertiary.dark.hex}}80"
+backdrop = "{{colors.surface_container_lowest.dark.hex}}FF"
+
+[colors.border]
+focused = "{{colors.primary_container.dark.hex}}FF"
+unfocused = "{{colors.surface_container_highest.dark.hex}}FF"
+outer = "{{colors.surface_container_lowest.dark.hex}}FF"
+
+[colors.overview]
+background_tint = "#00000088"
+badge = "{{colors.primary.dark.hex}}FF"
+workspace_background = "{{colors.surface_container_lowest.dark.hex}}FF"
+
+[colors.tab_bar]
+background = "{{colors.surface_container.dark.hex}}FF"
+text = "{{colors.on_surface_variant.dark.hex}}FF"
+active = "{{colors.primary.dark.hex}}FF"
+active_text = "{{colors.on_primary.dark.hex}}FF"
+active_unfocused = "{{colors.surface_container_high.dark.hex}}FF"
+active_unfocused_text = "{{colors.on_surface.dark.hex}}FF"
+urgent = "{{colors.error.dark.hex}}FF"
+urgent_text = "{{colors.on_error.dark.hex}}FF"
+
+[colors.title_bar]
+background = "{{colors.surface_container.dark.hex}}FF"
+background_unfocused = "{{colors.surface_container_lowest.dark.hex}}FF"
+text = "{{colors.on_surface.dark.hex}}FF"
+text_unfocused = "{{colors.on_surface_variant.dark.hex}}FF"
+close = "{{colors.error.dark.hex}}FF"
+close_glyph = "{{colors.on_error.dark.hex}}FF"
+close_glyph_hover = "{{colors.on_error.dark.hex}}FF"
+maximize = "{{colors.primary.dark.hex}}FF"
+maximize_glyph = "{{colors.on_primary.dark.hex}}FF"
+maximize_glyph_hover = "{{colors.on_primary.dark.hex}}FF"
+minimize = "{{colors.secondary.dark.hex}}FF"
+minimize_glyph = "{{colors.on_secondary.dark.hex}}FF"
+minimize_glyph_hover = "{{colors.on_secondary.dark.hex}}FF"
+
+[[window_rule]]
+match.is_scratchpad = true
+border_color_focused = "{{colors.tertiary.dark.hex}}FF"
+border_color_unfocused = "{{colors.tertiary_container.dark.hex}}FF"

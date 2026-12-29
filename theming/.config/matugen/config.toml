@@ -1,0 +1,50 @@
+# ========== Custom Colors ==========
+[config]
+
+[config.custom_colors]
+# ---------- Neovim Syntax Palette ----------
+nvim_red = { color = "#e06c75", blend = true }
+nvim_maroon = { color = "#c96b6f", blend = true }
+nvim_orange = { color = "#d19a66", blend = true }
+nvim_yellow = { color = "#e5c07b", blend = true }
+nvim_green = { color = "#98c379", blend = true }
+nvim_mint = { color = "#5fd9a4", blend = true }
+nvim_teal = { color = "#56b6c2", blend = true }
+nvim_sky = { color = "#7dcfff", blend = true }
+nvim_blue = { color = "#61afef", blend = true }
+nvim_purple = { color = "#c678dd", blend = true }
+nvim_lavender = { color = "#b4befe", blend = true }
+
+# ========== Templates ==========
+[templates.umbriel_dms]
+input_path = "~/.config/matugen/templates/umbriel-dms.toml"
+output_path = "~/.config/umbriel/dms.toml"
+
+[templates.umbriel_oklch_border]
+input_path = "~/.config/matugen/templates/umbriel-oklch-border.glsl"
+output_path = "~/.config/umbriel/effects/oklch-border/shader.glsl"
+
+[templates.mitos_choco]
+input_path = "~/.config/matugen/templates/mitos-choco.toml"
+output_path = "~/.config/mitos/themes/choco.toml"
+
+[templates.mitos_choco_transparent]
+input_path = "~/.config/matugen/templates/mitos-choco-transparent.toml"
+output_path = "~/.config/mitos/themes/choco-transparent.toml"
+
+[templates.mitos_matugen]
+input_path = "~/.config/matugen/templates/mitos-matugen.toml"
+output_path = "~/.config/mitos/themes/matugen.toml"
+
+[templates.mitos_matugen_transparent]
+input_path = "~/.config/matugen/templates/mitos-matugen-transparent.toml"
+output_path = "~/.config/mitos/themes/matugen-transparent.toml"
+
+[templates.qman_matugen]
+input_path = "~/.config/matugen/templates/qman-matugen.conf"
+output_path = "~/.config/qman/themes/matugen.conf"
+
+[templates.kitty_transparent]
+input_path = "~/.config/matugen/templates/kitty-transparent.conf"
+output_path = "~/.config/kitty/matugen-transparent.conf"
+post_hook = "pkill -USR1 kitty || true"

@@ -1,0 +1,42 @@
+# ========== Appearance ==========
+
+[appearance]
+outer_border_width = 0
+drag_opacity = 0.94
+prefer_no_csd = true
+opaque_fullscreen = true
+
+[appearance.shadow]
+enabled = false
+
+[appearance.tab_bar]
+style = "titles"
+height = 25
+font = "Adwaita Sans 9.5"
+hide_when_single = true
+max_tabs = 6
+overflow = "scroll"
+
+[effects]
+border = "oklch-border"
+
+[hot_corners.top_left]
+enabled = true
+delay_ms = 400
+action = "overview-open"
+
+[animation.workspaces]
+style = "slide"
+curve = "spring:0.94,650"
+
+[animation.windows_in]
+enabled = true
+effect = "unmelt"
+duration_ms = 210
+curve = "linear"
+
+[animation.windows_out]
+enabled = true
+effect = "melt"
+duration_ms = 280
+curve = "linear"

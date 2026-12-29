@@ -1,0 +1,56 @@
+# ========== Matugen ==========
+color-link default "{{colors.on_surface.dark.hex}},{{colors.surface_container.dark.hex}}"
+color-link comment "italic {{colors.outline.dark.hex}}"
+
+color-link identifier "{{colors.on_surface.dark.hex}}"
+color-link identifier.class "bold {{colors.secondary.dark.hex}}"
+color-link identifier.var "{{colors.on_surface.dark.hex}}"
+
+color-link constant "{{colors.tertiary_fixed_dim.dark.hex}}"
+color-link constant.number "{{colors.tertiary_fixed_dim.dark.hex}}"
+color-link constant.bool "bold {{colors.tertiary_fixed_dim.dark.hex}}"
+color-link constant.string "{{colors.tertiary.dark.hex}}"
+color-link constant.string.char "{{colors.tertiary.dark.hex}}"
+color-link constant.specialChar "bold {{colors.tertiary_fixed_dim.dark.hex}}"
+
+color-link statement "bold {{colors.primary.dark.hex}}"
+color-link symbol "{{colors.secondary.dark.hex}}"
+color-link symbol.brackets "{{colors.on_surface_variant.dark.hex}}"
+color-link symbol.operator "{{colors.secondary.dark.hex}}"
+color-link symbol.tag "{{colors.primary.dark.hex}}"
+
+color-link preproc "{{colors.tertiary.dark.hex}}"
+color-link type "{{colors.secondary.dark.hex}}"
+color-link type.keyword "bold {{colors.secondary.dark.hex}}"
+color-link type.extended "default"
+
+color-link special "{{colors.tertiary.dark.hex}}"
+color-link underlined "underline {{colors.primary.dark.hex}}"
+color-link error "bold {{colors.error.dark.hex}}"
+color-link todo "bold {{colors.on_primary_container.dark.hex}},{{colors.primary_container.dark.hex}}"
+
+color-link diff-added "{{colors.tertiary.dark.hex}}"
+color-link diff-modified "{{colors.secondary.dark.hex}}"
+color-link diff-deleted "{{colors.error.dark.hex}}"
+
+color-link hlsearch "bold {{colors.on_primary.dark.hex}},{{colors.primary.dark.hex}}"
+color-link match-brace "bold {{colors.on_secondary_container.dark.hex}},{{colors.secondary_container.dark.hex}}"
+color-link selection "{{colors.on_primary_container.dark.hex}},{{colors.primary_container.dark.hex}}"
+
+color-link statusline "{{colors.on_surface.dark.hex}},{{colors.surface_container_highest.dark.hex}}"
+color-link statusline.inactive "{{colors.on_surface_variant.dark.hex}},{{colors.surface_container_low.dark.hex}}"
+color-link tabbar "{{colors.on_surface.dark.hex}},{{colors.surface_container_low.dark.hex}}"
+color-link tabbar.active "bold {{colors.on_primary_container.dark.hex}},{{colors.primary_container.dark.hex}}"
+color-link divider "{{colors.outline_variant.dark.hex}},{{colors.surface_container_low.dark.hex}}"
+
+color-link indent-char "{{colors.outline_variant.dark.hex}},{{colors.surface_container.dark.hex}}"
+color-link line-number "{{colors.outline.dark.hex}},{{colors.surface_container.dark.hex}}"
+color-link current-line-number "bold {{colors.primary.dark.hex}},{{colors.surface_container_high.dark.hex}}"
+color-link gutter-error "{{colors.error.dark.hex}},{{colors.surface_container.dark.hex}}"
+color-link gutter-warning "{{colors.tertiary.dark.hex}},{{colors.surface_container.dark.hex}}"
+
+color-link cursor-line "{{colors.surface_container_high.dark.hex}}"
+color-link color-column "{{colors.surface_container_high.dark.hex}}"
+color-link message "{{colors.on_surface.dark.hex}},{{colors.surface_container.dark.hex}}"
+color-link error-message "bold {{colors.error.dark.hex}},{{colors.surface_container.dark.hex}}"
+color-link scrollbar "{{colors.outline.dark.hex}},{{colors.surface_container.dark.hex}}"

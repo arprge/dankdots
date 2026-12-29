@@ -1,9 +1,10 @@
 # dankdots
 
-**niri on fedora / aerynOS with dux shell**
+**umbriel on Arch / Fedora / aerynOS with dux shell**
 
-![niri](.github/badges/niri.svg?v=3)
+![umbriel](.github/badges/umbriel.svg?v=1)
 ![Dux Shell](.github/badges/dux-shell.svg?v=2)
+![Arch Linux](https://img.shields.io/badge/Arch%20Linux-a4d2f4?style=flat-square&labelColor=1d364a&logo=archlinux&logoColor=e8f4ff)
 ![Fedora](https://img.shields.io/badge/Fedora-a4c9ff?style=flat-square&labelColor=233b5c&logo=fedora&logoColor=e8f1ff)
 ![aerynOS](.github/badges/aerynos.svg?v=3)
 
@@ -31,34 +32,36 @@
 
 | | |
 |---|---|
-| **WM** | [niri](https://github.com/YaLTeR/niri) (+ [dux-shell](https://duxlabs.dev/)) — custom open/close GLSL shaders, blur & column tweaks, Steam/Proton rules, wallpaper-matched focus-ring ([details](niri-oklch-border-changes.md)) |
-| **Shell** | `zsh` (Oh My Zsh, `eza`, `bat`, `zoxide`, `y` yazi wrapper) + custom `starship` prompt with per-directory icons |
-| **Terminal** | `kitty` (cursor trail, powerline tabs), `fastfetch` (custom ASCII logo), `btop`, `cava` |
-| **Theming** | custom `matugen` templates (`niri` focus-ring, `fresh`, `mitos`, `micro`) |
-| **Editors** | `mitos` (Helix fork) & `fresh` (both with `matugen` themes + custom `.conf`/`.cfg`/`.env` syntax highlighting), LazyVim (`nvim`), `micro`, `zed` |
+| **WM** | `umbriel` (+ [dux-shell](https://duxlabs.dev/)) — modular config, `oklch-border` & melt/unmelt/lens-fall GLSL effects, blur & window rules (`niri` archived under `archive/niri`) |
+| **Shell** | `zsh` (`sheldon`, `atuin`, `fzf-tab`, `zoxide`, `eza`, `bat`, `y` yazi wrapper) + custom `starship` prompt with per-directory icons |
+| **Terminal** | `kitty` (cursor trail, powerline tabs, dynamic `transparent_background_colors`), `fastfetch`, `btop`, `cava` (GLSL shaders), `qman`, `lazygit` |
+| **Theming** | custom `matugen` templates (`umbriel`, `kitty`, `mitos` matugen/choco variants, `micro`, `qman`) |
+| **Editors** | `mitos` (Helix fork) & `fresh`, `micro` (with `matugen` + `warm-stone` themes), `zed`, LazyVim (`archive/nvim`) |
 | **File Manager** | `yazi` (`smart-enter`) with extra nerd fonting, `dfiles` |
 | **Media** | `mpv` (`modernz`, `thumbfast`, `mpv-anilist-updater`) |
-| **Gaming** | optional single `Proton-CachyOS` install shared between Steam & Lutris (`umu` / ProtonPlus) |
+| **Gaming** | single system-wide `proton-cachyos-slr` (`/usr/share/steam/compatibilitytools.d/`, shared by Steam, Heronite & Lutris via `--proton` / `--me`) |
 | **Fonts** | `GoogleSansCode Nerd Font`, `JetBrains Mono Nerd Font` (+ wallpapers) |
 
 ## Install
 
-On Fedora or aerynOS (auto-detected), clone and run `./install.sh` — it runs the official Dux installer (`install.duxlabs.dev`, which natively supports both Fedora and aerynOS) if `dms` isn't installed yet, installs the companion CLI packages, links all configs and wallpapers (backing up any existing files to `~/.dotfiles-backup/`), and bootstraps Oh My Zsh and Nerd Fonts:
-
 ```bash
 git clone https://github.com/arprge/dankdots.git ~/dankdots
 cd ~/dankdots
-./install.sh
+
+./installation/install-arch.sh # Arch / CachyOS (pacman + AUR, installs umbriel + dux-shell)
+./install.sh                   # copy snapshot into $HOME (no symlinks)
 ```
 
-| Flag | Description |
+| Command | Description |
 |---|---|
-| `./install.sh --dry-run` | preview every change without modifying anything |
-| `./install.sh --me` | include personal `.gitconfig`, `dsearch` low-CPU override, `mimeapps.list`, laptop display profile (`outputs.kdl`), Lutris & ProtonPlus, and `moss-extra-packages` on aerynOS |
-| `./install.sh zsh kitty niri` | install specific packages only |
-| `./install.sh --sync` | pull live edits from `$HOME` back into the repo |
-| `./install.sh --unlink` | remove symlinks and rendered files created by the installer |
-| `./install.sh --uninstall` | unlink configs and restore the latest `~/.dotfiles-backup/` |
+| `./install.sh` | copy general groups into `$HOME` with editor prompt (backs up overwritten files to `~/.dotfiles-backup/<timestamp>/`) |
+| `./install.sh --me` | also copy machine-specific & `personal/` (`.gitconfig`, `mimeapps.list`) and install `proton-cachyos-slr` (no backup) |
+| `./install.sh --proton` | install only `proton-cachyos-slr` |
+| `./install.sh wm shell term` | copy specific groups only |
+| `./install.sh --sync` | pull changed live files back into the repo and prompt for new files |
+| `./install.sh --uninstall` | restore latest backup from `~/.dotfiles-backup/` and remove newly added files |
+
+Other OS scripts: `installation/install-fedora.sh` and `installation/install-aerynos.sh` (shared packages live in `installation/packages-common.txt`).
 
 ## Keys
 
@@ -74,8 +77,8 @@ cd ~/dankdots
 | <kbd>Mod</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> · <kbd>Mod</kbd>+<kbd>X</kbd> | lock screen · power menu |
 | <kbd>Mod</kbd>+<kbd>?</kbd> | keybind cheat sheet |
 
-## Packages
+## Layout
 
-`niri` · `dms` · `desktop` (`dsearch`, `dfiles`, `xdg-desktop-portal`) · `kitty` · `zsh` · `starship` · `mitos` / `nvim`· `fresh` / `micro` · `zed` · `yazi` · `fastfetch` · `btop` · `cava` · `mpv` · `matugen` · `theme` (GTK 3/4, Qt5ct/Qt6ct, Darkly) · `fonts` · `wallpapers` · `git` *(opt-in via `--me`)*
+`wm` (`umbriel`, `dms`, portals) · `shell` (`zsh`, `starship`, `sheldon`, `atuin`) · `term` (`kitty`, `fastfetch`, `btop`, `cava`, `qman`, `lazygit`) · `editors` (`mitos`, `micro`, `zed`, `fresh`) · `apps` (`yazi`, `dfiles`, `mpv`, flags) · `theming` (`matugen`, GTK/Qt, Darkly, `environment.d`) · `assets` (`fonts`, `wallpapers`) · `personal` *(opt-in via `--me`)* · `installation` *(OS package scripts)*
 
-<sub>niri · dux shell · matugen · kitty · neovim · micro · yazi · adw-gtk3 · darkly · MIT license</sub>
+<sub>umbriel · dux shell · matugen · kitty · mitos · micro · zed · yazi · adw-gtk3 · darkly · MIT license</sub>

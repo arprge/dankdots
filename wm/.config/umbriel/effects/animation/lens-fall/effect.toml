@@ -1,0 +1,3 @@
+[effects.preset.lens-fall]
+kind = "animation"
+shader = "shader.glsl"

@@ -1,0 +1,135 @@
+# ========== Keybinds ==========
+[keybinds]
+# ---------- Apps & Session ----------
+"Mod+T" = { action = "spawn kitty", repeat = false }
+"Ctrl+Space" = { action = "spawn dms ipc call spotlight toggle", repeat = false }
+"Alt+Space" = { action = "spawn dms ipc call spotlight toggle", repeat = false }
+"Ctrl+Backslash" = { action = "spawn kitty --class kitty-yazi -o confirm_os_window_close=0 -e zsh -ic y", repeat = false }
+"Ctrl+Shift+Backslash" = { action = "spawn dfiles", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Alt+L" = { action = "spawn dms ipc call lock lock", repeat = false }
+"Mod+Escape" = "session-quit"
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", allow_when_locked = true, repeat = false }
+"Alt+0" = { action = "keyboard-layout-next", repeat = false }
+
+# ---------- DMS ----------
+"Mod+V" = { action = "spawn dms ipc call clipboard toggle", repeat = false }
+"Mod+X" = { action = "spawn dms ipc call powermenu toggle", repeat = false }
+"Mod+N" = { action = "spawn dms ipc call notifications toggle", repeat = false }
+"Mod+Shift+N" = { action = "spawn dms ipc call notepad toggle", repeat = false }
+"Mod+Y" = { action = "spawn dms ipc call dankdash wallpaper", repeat = false }
+"Mod+M" = { action = "spawn dms ipc call processlist focusOrToggle", repeat = false }
+"Mod+Comma" = { action = "spawn dms ipc call settings toggle", repeat = false }
+
+# ---------- Screenshots ----------
+"Print" = { action = "spawn dms screenshot --no-notify", repeat = false }
+"Ctrl+Print" = { action = "spawn dms screenshot full --no-notify", repeat = false }
+"Ctrl+Shift+Print" = { action = "spawn dms screenshot window --no-notify", repeat = false }
+"Alt+Print" = { action = "spawn dms screenshot --no-file --no-notify", repeat = false }
+"Shift+Print" = { action = "spawn dms ipc call screenCaptureToolbar toggle", repeat = false }
+"Mod+Print" = { action = "spawn dms ipc call screenCaptureToolbar toggle", repeat = false }
+
+# ---------- Media & Brightness ----------
+"XF86AudioRaiseVolume" = { action = "spawn dms ipc call audio increment 3", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn dms ipc call audio decrement 3", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn dms ipc call audio mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn dms ipc call audio micmute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn dms ipc call mpris playPause", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn dms ipc call mpris playPause", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn dms ipc call mpris next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn dms ipc call mpris previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn dms ipc call brightness increment 5 ''", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn dms ipc call brightness decrement 5 ''", allow_when_locked = true }
+
+# ---------- Focus & Movement ----------
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-down"
+"Mod+Up" = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+L" = "window-focus-right"
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Down" = "window-move-down"
+"Mod+Shift+Up" = "window-move-up"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+H" = "column-move-left"
+"Mod+Shift+J" = "window-move-down"
+"Mod+Shift+K" = "window-move-up"
+"Mod+Shift+L" = "column-move-right"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# ---------- Window State ----------
+"Mod+Shift+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+P" = { action = "window-toggle-pinned", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Shift+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+C" = "column-center"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Minus" = "window-modify-primary-extent -0.05"
+"Mod+Equal" = "window-modify-primary-extent +0.05"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.05"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.05"
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Ctrl+Comma" = "window-consume-from-left"
+"Mod+Ctrl+Period" = "window-consume-from-right"
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Alt+Right" = "column-focus-tab-next"
+"Mod+Alt+Left" = "column-focus-tab-previous"
+
+# ---------- Layouts ----------
+"Ctrl+Mod+L" = { action = "workspace-set-layout toggle", repeat = false }
+"Ctrl+Mod+0" = { action = "workspace-set-layout scrolling", repeat = false }
+"Ctrl+Mod+9" = { action = "workspace-set-layout dwindle", repeat = false }
+"Ctrl+Mod+8" = { action = "workspace-set-layout master", repeat = false }
+"Ctrl+Mod+7" = { action = "workspace-set-layout stacking", repeat = false }
+
+# ---------- Overview & Zoom ----------
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
+"Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
+"Mod+WheelUp" = "window-focus-left"
+"Mod+WheelDown" = "window-focus-right"
+"Mod+Ctrl+WheelUp" = "zoom-in"
+"Mod+Ctrl+WheelDown" = "zoom-out"
+
+# ---------- Scratchpad ----------
+"Mod+S" = "scratchpad-toggle"
+"Mod+Shift+S" = { action = "window-move-to-scratchpad", repeat = false }
+"Mod+Ctrl+S" = { action = "window-restore-from-scratchpad", repeat = false }
+
+# ---------- Workspaces ----------
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Shift+P" = "dpms-off"
+"Mod+Shift+Page_Down" = "window-move-to-workspace-next"
+"Mod+Shift+Page_Up" = "window-move-to-workspace-previous"
