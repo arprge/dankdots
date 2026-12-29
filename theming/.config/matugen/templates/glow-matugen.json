@@ -1,0 +1,224 @@
+{
+  "document": {
+    "block_prefix": "\n",
+    "block_suffix": "\n",
+    "color": "{{colors.on_surface.dark.hex}}",
+    "background_color": "{{colors.surface_container_high.dark.hex}}",
+    "margin": 2
+  },
+  "block_quote": {
+    "indent": 1,
+    "indent_token": "│ ",
+    "color": "{{colors.nvim_lavender.dark.hex}}",
+    "italic": true
+  },
+  "paragraph": {},
+  "list": {
+    "color": "{{colors.on_surface.dark.hex}}",
+    "level_indent": 2
+  },
+  "heading": {
+    "block_suffix": "\n",
+    "color": "{{colors.primary.dark.hex}}",
+    "bold": true
+  },
+  "h1": {
+    "prefix": "# ",
+    "color": "{{colors.nvim_red.dark.hex}}",
+    "bold": true
+  },
+  "h2": {
+    "prefix": "## ",
+    "color": "{{colors.nvim_orange.dark.hex}}",
+    "bold": true
+  },
+  "h3": {
+    "prefix": "### ",
+    "color": "{{colors.nvim_yellow.dark.hex}}",
+    "bold": true
+  },
+  "h4": {
+    "prefix": "#### ",
+    "color": "{{colors.nvim_green.dark.hex}}",
+    "bold": true
+  },
+  "h5": {
+    "prefix": "##### ",
+    "color": "{{colors.nvim_sky.dark.hex}}",
+    "bold": true
+  },
+  "h6": {
+    "prefix": "###### ",
+    "color": "{{colors.nvim_purple.dark.hex}}",
+    "bold": true
+  },
+  "text": {},
+  "strikethrough": {
+    "color": "{{colors.outline.dark.hex}}",
+    "crossed_out": true
+  },
+  "emph": {
+    "color": "{{colors.nvim_purple.dark.hex}}",
+    "italic": true
+  },
+  "strong": {
+    "color": "{{colors.nvim_yellow.dark.hex}}",
+    "bold": true
+  },
+  "hr": {
+    "color": "{{colors.outline_variant.dark.hex}}",
+    "format": "\n────────\n"
+  },
+  "item": {
+    "block_prefix": "• "
+  },
+  "enumeration": {
+    "block_prefix": ". ",
+    "color": "{{colors.nvim_teal.dark.hex}}"
+  },
+  "task": {
+    "ticked": "[✓] ",
+    "unticked": "[ ] "
+  },
+  "link": {
+    "color": "{{colors.nvim_blue.dark.hex}}",
+    "underline": true,
+    "italic": true
+  },
+  "link_text": {
+    "color": "{{colors.nvim_sky.dark.hex}}",
+    "bold": true
+  },
+  "image": {
+    "color": "{{colors.nvim_blue.dark.hex}}",
+    "underline": true
+  },
+  "image_text": {
+    "color": "{{colors.nvim_teal.dark.hex}}"
+  },
+  "code": {
+    "prefix": " ",
+    "suffix": " ",
+    "color": "{{colors.nvim_green.dark.hex}}",
+    "background_color": "{{colors.surface_container_highest.dark.hex}}"
+  },
+  "code_block": {
+    "color": "{{colors.on_surface.dark.hex}}",
+    "background_color": "{{colors.surface_container.dark.hex}}",
+    "margin": 2,
+    "chroma": {
+      "text": {
+        "color": "{{colors.on_surface.dark.hex}}"
+      },
+      "error": {
+        "color": "{{colors.on_error.dark.hex}}",
+        "background_color": "{{colors.error.dark.hex}}"
+      },
+      "comment": {
+        "color": "{{colors.outline.dark.hex}}",
+        "italic": true
+      },
+      "comment_preproc": {
+        "color": "{{colors.nvim_maroon.dark.hex}}"
+      },
+      "keyword": {
+        "color": "{{colors.nvim_purple.dark.hex}}"
+      },
+      "keyword_reserved": {
+        "color": "{{colors.nvim_purple.dark.hex}}"
+      },
+      "keyword_namespace": {
+        "color": "{{colors.nvim_lavender.dark.hex}}"
+      },
+      "keyword_type": {
+        "color": "{{colors.nvim_yellow.dark.hex}}"
+      },
+      "operator": {
+        "color": "{{colors.nvim_sky.dark.hex}}"
+      },
+      "punctuation": {
+        "color": "{{colors.on_surface_variant.dark.hex}}"
+      },
+      "name": {
+        "color": "{{colors.on_surface.dark.hex}}"
+      },
+      "name_builtin": {
+        "color": "{{colors.nvim_yellow.dark.hex}}"
+      },
+      "name_tag": {
+        "color": "{{colors.nvim_red.dark.hex}}"
+      },
+      "name_attribute": {
+        "color": "{{colors.nvim_sky.dark.hex}}"
+      },
+      "name_class": {
+        "color": "{{colors.nvim_yellow.dark.hex}}",
+        "bold": true
+      },
+      "name_constant": {
+        "color": "{{colors.nvim_orange.dark.hex}}"
+      },
+      "name_decorator": {
+        "color": "{{colors.nvim_mint.dark.hex}}"
+      },
+      "name_exception": {
+        "color": "{{colors.nvim_red.dark.hex}}"
+      },
+      "name_function": {
+        "color": "{{colors.nvim_blue.dark.hex}}"
+      },
+      "name_other": {
+        "color": "{{colors.on_surface.dark.hex}}"
+      },
+      "literal": {
+        "color": "{{colors.nvim_orange.dark.hex}}"
+      },
+      "literal_number": {
+        "color": "{{colors.nvim_orange.dark.hex}}"
+      },
+      "literal_date": {
+        "color": "{{colors.nvim_teal.dark.hex}}"
+      },
+      "literal_string": {
+        "color": "{{colors.nvim_green.dark.hex}}"
+      },
+      "literal_string_escape": {
+        "color": "{{colors.nvim_maroon.dark.hex}}"
+      },
+      "generic_deleted": {
+        "color": "{{colors.nvim_red.dark.hex}}"
+      },
+      "generic_emph": {
+        "color": "{{colors.nvim_purple.dark.hex}}",
+        "italic": true
+      },
+      "generic_inserted": {
+        "color": "{{colors.nvim_green.dark.hex}}"
+      },
+      "generic_strong": {
+        "color": "{{colors.nvim_yellow.dark.hex}}",
+        "bold": true
+      },
+      "generic_subheading": {
+        "color": "{{colors.primary.dark.hex}}",
+        "bold": true
+      },
+      "background": {
+        "background_color": "{{colors.surface_container.dark.hex}}"
+      }
+    }
+  },
+  "table": {
+    "color": "{{colors.on_surface.dark.hex}}"
+  },
+  "definition_list": {},
+  "definition_term": {
+    "color": "{{colors.primary.dark.hex}}",
+    "bold": true
+  },
+  "definition_description": {
+    "block_prefix": "\n🠶 "
+  },
+  "html_block": {},
+  "html_span": {}
+}

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Earthy AerynOS palette for Linux VT (moss green + rust orange on warm charcoal)
+# /etc/ly/startup.sh — Earthy palette for Linux VT (moss green + rust orange on warm charcoal)
+# Install: sudo install -m 755 personal/ly/startup.sh /etc/ly/startup.sh
 
 if [ "$TERM" = "linux" ]; then
     printf '\033]P0171916' # black    (warm deep charcoal bg)

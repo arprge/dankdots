@@ -38,7 +38,7 @@ is_dms_generated() {
     .config/qt5ct/qt5ct.conf|.config/qt6ct/qt6ct.conf|\
     .config/gtk-3.0/dank-colors.css|.config/gtk-4.0/dank-colors.css|\
     .config/kitty/dank-theme.conf|.config/kitty/dank-tabs.conf|.config/kitty/matugen-transparent.conf|\
-    .config/micro/colorschemes/matugen.micro|.config/mitos/themes/*|.config/qman/themes/*|\
+    .config/micro/colorschemes/matugen.micro|.config/mitos/themes/*|.config/qman/themes/*|.config/glow/matugen.json|\
     .config/umbriel/dms.toml|.config/umbriel/effects/oklch-border/shader.glsl) return 0 ;;
     *) return 1 ;;
   esac
@@ -156,7 +156,7 @@ if (( ${#packages[@]} == 0 )); then
   for dir in */; do
     pkg="${dir%/}"
     case "$pkg" in
-      archive|ly|installation|.github) continue ;;
+      archive|installation|.github) continue ;;
       personal) [[ "$include_me" == true ]] && packages+=("$pkg") ;;
       *) packages+=("$pkg") ;;
     esac
@@ -208,6 +208,7 @@ if [[ "$mode" == "sync" ]]; then
     [[ -d "$pkg" ]] || { warn "missing package: $pkg"; continue; }
     while IFS= read -r -d '' src; do
       rel="${src#"$pkg"/}"
+      [[ "$pkg" == "personal" && "$rel" == ly/* ]] && continue
       live="$HOME/$rel"
       if [[ "$is_global" == true ]]; then
         is_dms_generated "$rel" && continue
@@ -293,6 +294,7 @@ for pkg in "${packages[@]}"; do
   copied=0
   while IFS= read -r -d '' src; do
     rel="${src#"$pkg"/}"
+    [[ "$pkg" == "personal" && "$rel" == ly/* ]] && continue
     if [[ "$include_me" == false ]] && is_machine_specific "$rel"; then
       continue
     fi

@@ -44,6 +44,10 @@ output_path = "~/.config/mitos/themes/matugen-transparent.toml"
 input_path = "~/.config/matugen/templates/qman-matugen.conf"
 output_path = "~/.config/qman/themes/matugen.conf"
 
+[templates.glow_matugen]
+input_path = "~/.config/matugen/templates/glow-matugen.json"
+output_path = "~/.config/glow/matugen.json"
+
 [templates.kitty_transparent]
 input_path = "~/.config/matugen/templates/kitty-transparent.conf"
 output_path = "~/.config/kitty/matugen-transparent.conf"

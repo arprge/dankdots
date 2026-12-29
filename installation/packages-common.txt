@@ -17,3 +17,4 @@ lazygit
 qt6ct
 papirus-icon-theme
 micro
+glow

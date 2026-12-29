@@ -31,11 +31,14 @@ render = true
 C-s = ":w"
 
 [keys.normal.space]
-m = ":sh mdterm %{buffer_name}"
+m = ':sh umbriel msg window-set-primary-extent 0.5; kitty --class kitty-glow -o confirm_os_window_close=0 glow -p "%{file_path_absolute}"'
 
 [keys.insert]
 A-z = "normal_mode"
+C-o = "normal_mode"
 C-s = ["normal_mode", "commit_undo_checkpoint", ":w"]
+C-q= ["normal_mode", ":q"]
+
 A-h = "move_char_left"
 A-j = "move_line_down"
 A-k = "move_line_up"
@@ -43,6 +46,8 @@ A-l = "move_char_right"
 A-w = "move_next_word_start"
 A-b = "move_previous_word_start"
 A-o = "open_below"
+A-u = "undo"
+A-U = "redo"
 
 [keys.select]
 A-z = "normal_mode"
