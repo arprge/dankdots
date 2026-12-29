@@ -34,9 +34,9 @@
 |---|---|
 | **WM** | `umbriel` (+ [dux-shell](https://duxlabs.dev/)) — modular config, `oklch-border` & melt/unmelt/lens-fall GLSL effects, blur & window rules (`niri` archived under `archive/niri`) |
 | **Shell** | `zsh` (`sheldon`, `atuin`, `fzf-tab`, `zoxide`, `eza`, `bat`, `y` yazi wrapper) + custom `starship` prompt with per-directory icons |
-| **Terminal** | `kitty` (cursor trail, powerline tabs, dynamic `transparent_background_colors`), `fastfetch`, `btop`, `cava` (GLSL shaders), `qman`, `lazygit` |
-| **Theming** | custom `matugen` templates (`umbriel`, `kitty`, `mitos` matugen/choco variants, `micro`, `qman`) |
-| **Editors** | `mitos` (Helix fork) & `fresh`, `micro` (with `matugen` + `warm-stone` themes), `zed`, LazyVim (`archive/nvim`) |
+| **Terminal** | `kitty` (cursor trail, powerline tabs, dynamic `transparent_background_colors`), `fastfetch`, `btop`, `cava` (GLSL shaders), `qman`, `glow`, `lazygit` |
+| **Theming** | custom `matugen` templates (`umbriel`, `kitty`, `mitos` matugen/choco variants, `micro`, `qman`, `glow`) |
+| **Editors** | `mitos` (Helix fork, `Space m` 50/50 `glow` preview) & `fresh`, `micro` (with `matugen` + `warm-stone` themes), `zed`, LazyVim (`archive/nvim`) |
 | **File Manager** | `yazi` (`smart-enter`) with extra nerd fonting, `dfiles` |
 | **Media** | `mpv` (`modernz`, `thumbfast`, `mpv-anilist-updater`) |
 | **Gaming** | single system-wide `proton-cachyos-slr` (`/usr/share/steam/compatibilitytools.d/`, shared by Steam, Heronite & Lutris via `--proton` / `--me`) |
@@ -71,6 +71,7 @@ Other OS scripts: `installation/install-fedora.sh` and `installation/install-aer
 | <kbd>Mod</kbd>+<kbd>T</kbd> | terminal (kitty) |
 | <kbd>Ctrl</kbd>+<kbd>&#92;</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>&#92;</kbd> | yazi · dfiles file manager |
 | <kbd>Mod</kbd>+<kbd>O</kbd> · <kbd>Mod</kbd>+<kbd>1</kbd>…<kbd>9</kbd> | overview · workspaces |
+| <kbd>Mod</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd>…<kbd>7</kbd> · <kbd>Mod</kbd>+<kbd>Alt</kbd>+<kbd>-</kbd> / <kbd>=</kbd> | column presets (87/63/50/37%) · 50/50 & 63/37 split |
 | <kbd>Mod</kbd>+<kbd>Y</kbd> · <kbd>Mod</kbd>+<kbd>,</kbd> | wallpapers · dux settings |
 | <kbd>Mod</kbd>+<kbd>N</kbd> · <kbd>Mod</kbd>+<kbd>V</kbd> | notifications · clipboard |
 | <kbd>Print</kbd> · <kbd>Mod</kbd>+<kbd>Print</kbd> | screenshot · capture toolbar |
@@ -79,6 +80,6 @@ Other OS scripts: `installation/install-fedora.sh` and `installation/install-aer
 
 ## Layout
 
-`wm` (`umbriel`, `dms`, portals) · `shell` (`zsh`, `starship`, `sheldon`, `atuin`) · `term` (`kitty`, `fastfetch`, `btop`, `cava`, `qman`, `lazygit`) · `editors` (`mitos`, `micro`, `zed`, `fresh`) · `apps` (`yazi`, `dfiles`, `mpv`, flags) · `theming` (`matugen`, GTK/Qt, Darkly, `environment.d`) · `assets` (`fonts`, `wallpapers`) · `personal` *(opt-in via `--me`)* · `installation` *(OS package scripts)*
+`wm` (`umbriel`, `dms`, portals) · `shell` (`zsh`, `starship`, `sheldon`, `atuin`) · `term` (`kitty`, `fastfetch`, `btop`, `cava`, `qman`, `glow`, `lazygit`) · `editors` (`mitos`, `micro`, `zed`, `fresh`) · `apps` (`yazi`, `dfiles`, `mpv`, flags) · `theming` (`matugen`, GTK/Qt, Darkly, `environment.d`) · `assets` (`fonts`, `wallpapers`) · `personal` *(opt-in via `--me`)* · `installation` *(OS package scripts)*
 
 <sub>umbriel · dux shell · matugen · kitty · mitos · micro · zed · yazi · adw-gtk3 · darkly · MIT license</sub>

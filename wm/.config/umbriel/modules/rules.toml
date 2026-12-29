@@ -15,7 +15,8 @@ default_floating_size_px = { width = 710, height = 465 }
 
 [[window_rule]]
 match.app_id = "^kitty-glow$"
-default_extent_fraction = 0.5
+default_scrolling_extent = 0.63
+opacity = 1.0
 
 [[window_rule]]
 match.app_id = "^(xdg-desktop-portal|org[.]gnome[.]Calculator|galculator|blueman-manager)$"

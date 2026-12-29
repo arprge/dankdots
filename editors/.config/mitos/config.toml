@@ -31,7 +31,7 @@ render = true
 C-s = ":w"
 
 [keys.normal.space]
-m = ':sh umbriel msg window-set-primary-extent 0.5; kitty --class kitty-glow -o confirm_os_window_close=0 glow -p "%{file_path_absolute}"'
+m = ':sh setsid -f kitty --class kitty-glow -o confirm_os_window_close=0 -o background=#151b23 -o background_opacity=1 glow -t "%{file_path_absolute}" >/dev/null 2>&1'
 
 [keys.insert]
 A-z = "normal_mode"

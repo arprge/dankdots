@@ -1,11 +1,11 @@
 # style name or JSON path (default "auto")
-style: "/home/nkaet/.config/glow/matugen.json"
+style: "/home/nkaet/.config/glow/github-dark.json"
 # mouse support (TUI-mode only)
 mouse: true
 # use pager to display markdown
 pager: false
-# word-wrap at width
-width: 80
+# word-wrap at width (0 = auto-fit window)
+width: 0
 # show all files, including hidden and ignored.
 all: false
 # load images over the network, i.e. from http(s) URLs. Disabled by default,

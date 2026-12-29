@@ -3,7 +3,6 @@
     "block_prefix": "\n",
     "block_suffix": "\n",
     "color": "{{colors.on_surface.dark.hex}}",
-    "background_color": "{{colors.surface_container_high.dark.hex}}",
     "margin": 2
   },
   "block_quote": {
