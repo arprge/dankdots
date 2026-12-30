@@ -31,15 +31,18 @@
 
 ```go
 dotfiles := Stack{
-	WM:      "umbriel · dux-shell", // niri -> archive/niri
-	Shell:   "zsh · sheldon · atuin · fzf-tab · zoxide · eza · bat · starship",
-	Term:    "kitty · fastfetch · btop · cava · qman · glow · lazygit",
-	Theming: "matugen · adw-gtk3 · darkly · qt6ct",
-	Editors: "mitos · fresh · micro · zed", // nvim -> archive/nvim
-	Files:   "yazi · dfiles",
-	Media:   "mpv (modernz, thumbfast)",
-	Gaming:  "proton-cachyos-slr (Steam, Heronite, Lutris)", // single one for all
-	Fonts:   "GoogleSansCode NF · JetBrains Mono NF",
+  WM:      "umbriel · dux-shell", // niri -> archive/niri
+  Shell:   "zsh · sheldon · atuin · fzf-tab · " +
+           "zoxide · eza · bat · starship",
+  Term:    "kitty · fastfetch · btop · cava · " +
+           "qman · glow · lazygit",
+  Theming: "matugen · adw-gtk3 · darkly · qt6ct",
+  Editors: "mitos · fresh · micro · zed", // nvim -> archive/nvim
+  Files:   "yazi · dfiles",
+  Media:   "mpv (modernz, thumbfast)",
+  Gaming:  "proton-cachyos-slr " +
+           "(Steam, Heronite, Lutris)", // single one for all
+  Fonts:   "GoogleSansCode NF · JetBrains Mono NF",
 }
 ```
 
@@ -62,7 +65,10 @@ umbriel:
     Mod+Alt+=: 63% | 37%
 
 matugen:
-  templates: umbriel, oklch-border, mitos (matugen/choco + transparent), qman, glow, kitty transparent surfaces
+  templates:
+    - umbriel, oklch-border
+    - mitos (matugen/choco + transparent)
+    - qman, glow, kitty transparent surfaces
 
 editors:
   mitos:
@@ -81,23 +87,39 @@ editors:
       A-z: normal mode
       C-s: save
 
-  zed: helix_mode mirroring mitos keybinds & cursor shapes
+  zed:
+    inherit: mitos
+    mode: helix_mode
+    keybinds: mirror
   micro: matugen & warm-stone themes
 
 shell:
-  zsh: cached init & 24h compinit, 50k shared history, fzf-tab previews (eza/bat/ps), y yazi wrapper
+  zsh:
+    init: cached _cache_source + 24h compinit
+    history: 50k shared (dedup, extended, auto_cd)
+    completion: fzf-tab previews (eza / bat / ps)
+    fzf: fd backend + bat/eza Ctrl-T & Alt-C previews
+    aliases:
+      ls: smart eza wrapper (--total-size on -l)
+      cat/less: bat
+      find/grep/man: fd / rg / qman
+      y: yazi cd-on-exit wrapper
   starship: custom prompt with per-directory icons
 
 terminal:
-  kitty: pixel & momentum scroll (3.35 / 0.92), tuned cursor trail, powerline tabs, ctrl+shift+o/p opacity toggle
+  kitty:
+    - pixel & momentum scroll (3.35 / 0.92), tuned cursor trail
+    - powerline tabs, ctrl+shift+o/p opacity toggle
   qman: custom matugen theme (surface_container_high)
 
 media_and_files:
-  mpv: gpu-next + vulkan + vaapi hwdec, ewa_lanczossharp/spline36/hermite, sigmoid upscaling, modernz & thumbfast
+  mpv:
+    - gpu-next + vulkan + vaapi hwdec
+    - ewa_lanczossharp/spline36/hermite, sigmoid upscaling
+    - modernz & thumbfast
   yazi: smart-enter plugin, extra nerd icons
 
 system_and_gaming:
-  env: Darkly, adw-gtk3-dark, Bibata-Modern-Classic, UMU_RUNTIME_UPDATE=0
   proton: single system-wide proton-cachyos-slr #Steam, Heronite & Lutris via --proton / --me
   personal: dsearch low-CPU systemd drop-in, bare /etc/ly config under personal/ly/
 ```
