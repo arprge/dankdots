@@ -31,15 +31,23 @@
 
 | | |
 |---|---|
-| **WM** | `umbriel` (+ [dux-shell](https://duxlabs.dev/)) — modular config, `oklch-border` & melt/unmelt/lens-fall GLSL effects, blur & window rules (`niri` archived under `archive/niri`) |
-| **Shell** | `zsh` (`sheldon`, `atuin`, `fzf-tab`, `zoxide`, `eza`, `bat`, `y` yazi wrapper) + custom `starship` prompt with per-directory icons |
-| **Terminal** | `kitty` (cursor trail, powerline tabs, dynamic `transparent_background_colors`), `fastfetch`, `btop`, `cava` (GLSL shaders), `qman`, `glow`, `lazygit` |
-| **Theming** | custom `matugen` templates (`umbriel`, `kitty`, `mitos` matugen/choco variants, `micro`, `qman`, `glow`) |
-| **Editors** | `mitos` (Helix fork, `Space m` 50/50 `glow` preview) & `fresh`, `micro` (with `matugen` + `warm-stone` themes), `zed`, LazyVim (`archive/nvim`) |
-| **File Manager** | `yazi` (`smart-enter`) with extra nerd fonting, `dfiles` |
-| **Media** | `mpv` (`modernz`, `thumbfast`, `mpv-anilist-updater`) |
-| **Gaming** | single system-wide `proton-cachyos-slr` (`/usr/share/steam/compatibilitytools.d/`, shared by Steam, Heronite & Lutris via `--proton` / `--me`) |
-| **Fonts** | `GoogleSansCode Nerd Font`, `JetBrains Mono Nerd Font` (+ wallpapers) |
+| **WM** | umbriel - [dux-shell](https://duxlabs.dev/) (niri under archive/niri) |
+| **Shell** | zsh - sheldon - atuin - fzf-tab - zoxide - eza - bat - starship |
+| **Terminal** | kitty - fastfetch - btop - cava - qman - glow - lazygit |
+| **Theming** | matugen - adw-gtk3 - darkly - qt6ct |
+| **Editors** | mitos - fresh - micro - zed (nvim under archive/nvim) |
+| **Files** | yazi - dfiles |
+| **Media** | mpv (modernz - thumbfast) |
+| **Gaming** | proton-cachyos-slr (Steam - Heronite - Lutris) |
+| **Fonts** | GoogleSansCode Nerd Font - JetBrains Mono Nerd Font (+ wallpapers) |
+
+## Highlights
+
+- **Matugen theming** — custom templates for `umbriel`, `kitty` (dynamic `transparent_background_colors`), `mitos` (matugen & choco variants), `micro`, and `qman`
+- **Umbriel visuals & layout** — `oklch-border` & melt/unmelt/lens-fall GLSL animations, blur/window rules, `Mod+Alt` column presets (87/63/50/37%) and 50/50 & 63/37 splits
+- **Editors** — `mitos` (Helix fork) with detached `Space m` opaque GitHub Dark `glow -t` preview and some Alt binds, modal `zed` (`helix_mode`) matching `mitos` keybinds; `micro` with `matugen` & `warm-stone` themes
+- **Shell & apps** — custom `starship` prompt with per-directory icons, `y` yazi wrapper, `kitty` cursor trail & powerline tabs, `cava` GLSL shaders, `yazi` `smart-enter` + nerd icons, `mpv-anilist-updater`
+- **Shared Proton** — single system-wide `proton-cachyos-slr` via `--proton` / `--me`
 
 ## Install
 
@@ -47,20 +55,24 @@
 git clone https://github.com/arprge/dankdots.git ~/dankdots
 cd ~/dankdots
 
-./installation/install-arch.sh # Arch / CachyOS (pacman + AUR, installs umbriel + dux-shell)
-./install.sh                   # copy snapshot into $HOME (no symlinks)
+# Install packages (shared list: installation/packages-common.txt)
+./installation/install-arch.sh
+./installation/install-fedora.sh
+./installation/install-aerynos.sh
+
+# Install dotfiles
+./install.sh
 ```
 
-| Command | Description |
-|---|---|
-| `./install.sh` | copy general groups into `$HOME` with editor prompt (backs up overwritten files to `~/.dotfiles-backup/<timestamp>/`) |
-| `./install.sh --me` | also copy machine-specific & `personal/` (`.gitconfig`, `mimeapps.list`) and install `proton-cachyos-slr` (no backup) |
-| `./install.sh --proton` | install only `proton-cachyos-slr` |
-| `./install.sh wm shell term` | copy specific groups only |
-| `./install.sh --sync` | pull changed live files back into the repo and prompt for new files |
-| `./install.sh --uninstall` | restore latest backup from `~/.dotfiles-backup/` and remove newly added files |
+```text
+Usage: ./install.sh [--me] [--sync | --uninstall | --proton] [pkg...]
 
-Other OS scripts: `installation/install-fedora.sh` and `installation/install-aerynos.sh` (shared packages live in `installation/packages-common.txt`).
+  (default)    copy configs into $HOME (backups in ~/.dotfiles-backup/<ts>/)
+  --me         include machine-specific, personal/ & proton-cachyos-slr (no backup)
+  --proton     install only proton-cachyos-slr (Steam & Lutris/Heronite)
+  --sync       pull changed tracked files from $HOME & prompt for new files
+  --uninstall  restore latest backup from ~/.dotfiles-backup/ & remove added files
+```
 
 ## Keys
 
