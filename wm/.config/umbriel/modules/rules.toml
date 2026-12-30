@@ -1,6 +1,6 @@
 # ========== Window Rules ==========
 [[window_rule]]
-match.app_id = "^(kitty|kitty-yazi|kitty-tui|kitty-glow|foot|alacritty|rio|com[.]mitchellh[.]ghostty|org[.]wezfurlong[.]wezterm|dev[.]duxlabs[.].*|com[.]danklinux[.]dms|xdg-desktop-portal.*|org[.]gnome[.]Nautilus|org[.]qbittorrent[.]qBittorrent|org[.]gnome[.]Calculator|galculator|blueman-manager|pavucontrol|org[.]pulseaudio[.]pavucontrol)$"
+match.app_id = "^(kitty|kitty-yazi|kitty-tui|foot|alacritty|rio|com[.]mitchellh[.]ghostty|org[.]wezfurlong[.]wezterm|dev[.]duxlabs[.].*|com[.]danklinux[.]dms|xdg-desktop-portal.*|org[.]gnome[.]Nautilus|org[.]qbittorrent[.]qBittorrent|org[.]gnome[.]Calculator|galculator|blueman-manager|pavucontrol|org[.]pulseaudio[.]pavucontrol)$"
 blur = true
 
 [[window_rule]]
@@ -12,11 +12,6 @@ default_floating_size_px = { width = 915, height = 600 }
 match.app_id = "^kitty-tui$"
 default_floating = true
 default_floating_size_px = { width = 710, height = 465 }
-
-[[window_rule]]
-match.app_id = "^kitty-glow$"
-default_scrolling_extent = 0.63
-opacity = 1.0
 
 [[window_rule]]
 match.app_id = "^(xdg-desktop-portal|org[.]gnome[.]Calculator|galculator|blueman-manager)$"

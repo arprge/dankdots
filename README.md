@@ -80,7 +80,6 @@ matugen:
 editors:
   mitos:
     base: Helix fork
-    preview: Space m -> detached opaque glow -t (GitHub Dark, size|63%)
     normal:
       C-s: save
     insert:
