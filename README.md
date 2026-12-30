@@ -8,8 +8,7 @@
 ![Fedora](https://img.shields.io/badge/Fedora-a4c9ff?style=flat-square&labelColor=233b5c&logo=fedora&logoColor=e8f1ff)
 ![aerynOS](.github/badges/aerynos.svg?v=3)
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9bd32c2a-b53a-4295-b13e-95ce42b254b8" />
-
+<img width="1918" height="1078" alt="image" src="https://github.com/user-attachments/assets/b207bc54-00b3-48e6-bff5-8c8a6159fc5b" />
 
 <details>
 <summary><b>Other screenshots</b></summary>
