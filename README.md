@@ -20,36 +20,91 @@
 <img width="1915" height="1070" alt="screenshot_2026-11-28_12-54-41" src="https://github.com/user-attachments/assets/6c3ebb30-fcb7-4ea0-869d-1294e2c78d74" />
 
 #### Starship prompt:
+
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/85941f10-70be-44ad-96eb-d799b2668999" />
 
 </details>
 
+---
 
+## | List |
 
+```go
+dotfiles := Stack{
+	WM:      "umbriel · dux-shell", // niri -> archive/niri
+	Shell:   "zsh · sheldon · atuin · fzf-tab · zoxide · eza · bat · starship",
+	Term:    "kitty · fastfetch · btop · cava · qman · glow · lazygit",
+	Theming: "matugen · adw-gtk3 · darkly · qt6ct",
+	Editors: "mitos · fresh · micro · zed", // nvim -> archive/nvim
+	Files:   "yazi · dfiles",
+	Media:   "mpv (modernz, thumbfast)",
+	Gaming:  "proton-cachyos-slr (Steam, Heronite, Lutris)", // single one for all
+	Fonts:   "GoogleSansCode NF · JetBrains Mono NF",
+}
+```
 
-## List
+---
 
-| | |
-|---|---|
-| **WM** | umbriel - [dux-shell](https://duxlabs.dev/) (niri under archive/niri) |
-| **Shell** | zsh - sheldon - atuin - fzf-tab - zoxide - eza - bat - starship |
-| **Terminal** | kitty - fastfetch - btop - cava - qman - glow - lazygit |
-| **Theming** | matugen - adw-gtk3 - darkly - qt6ct |
-| **Editors** | mitos - fresh - micro - zed (nvim under archive/nvim) |
-| **Files** | yazi - dfiles |
-| **Media** | mpv (modernz - thumbfast) |
-| **Gaming** | proton-cachyos-slr (Steam - Heronite - Lutris) |
-| **Fonts** | GoogleSansCode Nerd Font - JetBrains Mono Nerd Font (+ wallpapers) |
+## # ---- Custom stuff ----
 
-## Highlights
+```yaml
+umbriel:
+  effects: custom oklch-border shader, custom melt/unmelt animations
+  blur: radius 5, passes 3, noise 0.01
+  ui: drag_opacity 0.94, tab bar titles, top-left overview hot corner
+  layout:
+    Mod+Alt+0: 87%
+    Mod+Alt+9: 63%
+    Mod+Alt+8: 50%
+    Mod+Alt+7: 37%
 
-- Matugen theming — custom templates for `umbriel`, `kitty` (dynamic `transparent_background_colors`), `mitos` (matugen & choco variants), `micro`, and `qman`
-- Umbriel visuals & layout — `oklch-border` & melt/unmelt/lens-fall GLSL animations, blur/window rules, `Mod+Alt` column presets (87/63/50/37%) and 50/50 & 63/37 splits
-- Editors — `mitos` (Helix fork) with detached `Space m` opaque GitHub Dark `glow -t` preview and some Alt binds, modal `zed` (`helix_mode`) matching `mitos` keybinds; `micro` with `matugen` & `warm-stone` themes
-- Shell & apps — custom `starship` prompt with per-directory icons, `y` yazi wrapper, `kitty` cursor trail & powerline tabs, `cava` GLSL shaders, `yazi` `smart-enter` + nerd icons, `mpv-anilist-updater`
-- Shared Proton — single system-wide `proton-cachyos-slr` via `--proton` / `--me`
+    Mod+Alt+-: 50% | 50%
+    Mod+Alt+=: 63% | 37%
 
-## Install
+matugen:
+  templates: umbriel, oklch-border, mitos (matugen/choco + transparent), qman, glow, kitty transparent surfaces
+
+editors:
+  mitos:
+    base: Helix fork
+    preview: Space m -> detached opaque glow -t (GitHub Dark, size|63%)
+    normal:
+      C-s: save
+    insert:
+      A-z / C-o: normal mode
+      C-s / C-q: save / quit
+      A-h/j/k/l: move
+      A-w / A-b: word jump
+      A-o: open line below
+      A-u / A-U: undo / redo
+    select:
+      A-z: normal mode
+      C-s: save
+
+  zed: helix_mode mirroring mitos keybinds & cursor shapes
+  micro: matugen & warm-stone themes
+
+shell:
+  zsh: cached init & 24h compinit, 50k shared history, fzf-tab previews (eza/bat/ps), y yazi wrapper
+  starship: custom prompt with per-directory icons
+
+terminal:
+  kitty: pixel & momentum scroll (3.35 / 0.92), tuned cursor trail, powerline tabs, ctrl+shift+o/p opacity toggle
+  qman: custom matugen theme (surface_container_high)
+
+media_and_files:
+  mpv: gpu-next + vulkan + vaapi hwdec, ewa_lanczossharp/spline36/hermite, sigmoid upscaling, modernz & thumbfast
+  yazi: smart-enter plugin, extra nerd icons
+
+system_and_gaming:
+  env: Darkly, adw-gtk3-dark, Bibata-Modern-Classic, UMU_RUNTIME_UPDATE=0
+  proton: single system-wide proton-cachyos-slr #Steam, Heronite & Lutris via --proton / --me
+  personal: dsearch low-CPU systemd drop-in, bare /etc/ly config under personal/ly/
+```
+
+---
+
+## ./Install
 
 ```bash
 git clone https://github.com/arprge/dankdots.git ~/dankdots
@@ -74,23 +129,50 @@ Usage: ./install.sh [--me] [--sync | --uninstall | --proton] [pkg...]
   --uninstall  restore latest backup from ~/.dotfiles-backup/ & remove added files
 ```
 
-## Keys
+---
 
-| | |
-|---|---|
-| <kbd>Ctrl</kbd>+<kbd>Space</kbd> · <kbd>Alt</kbd>+<kbd>Space</kbd> | spotlight launcher · spotlight bar |
-| <kbd>Mod</kbd>+<kbd>T</kbd> | terminal (kitty) |
-| <kbd>Ctrl</kbd>+<kbd>&#92;</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>&#92;</kbd> | yazi · dfiles file manager |
-| <kbd>Mod</kbd>+<kbd>O</kbd> · <kbd>Mod</kbd>+<kbd>1</kbd>…<kbd>9</kbd> | overview · workspaces |
-| <kbd>Mod</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd>…<kbd>7</kbd> · <kbd>Mod</kbd>+<kbd>Alt</kbd>+<kbd>-</kbd> / <kbd>=</kbd> | column presets (87/63/50/37%) · 50/50 & 63/37 split |
-| <kbd>Mod</kbd>+<kbd>Y</kbd> · <kbd>Mod</kbd>+<kbd>,</kbd> | wallpapers · dux settings |
-| <kbd>Mod</kbd>+<kbd>N</kbd> · <kbd>Mod</kbd>+<kbd>V</kbd> | notifications · clipboard |
-| <kbd>Print</kbd> · <kbd>Mod</kbd>+<kbd>Print</kbd> | screenshot · capture toolbar |
-| <kbd>Mod</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> · <kbd>Mod</kbd>+<kbd>X</kbd> | lock screen · power menu |
-| <kbd>Mod</kbd>+<kbd>?</kbd> | keybind cheat sheet |
+## [ Keys ]
 
-## Layout
+```toml
+[apps]
+"Ctrl+Space"           = "spotlight toggle"
+"Alt+Space"            = "spotlight toggle"
+"Mod+T"                = "spawn kitty"
+"Ctrl+Backslash"       = "spawn yazi (kitty-yazi)"
+"Ctrl+Shift+Backslash" = "spawn dfiles"
+"Alt+0"                = "keyboard-layout-next"
 
-`wm` (`umbriel`, `dms`, portals) · `shell` (`zsh`, `starship`, `sheldon`, `atuin`) · `term` (`kitty`, `fastfetch`, `btop`, `cava`, `qman`, `glow`, `lazygit`) · `editors` (`mitos`, `micro`, `zed`, `fresh`) · `apps` (`yazi`, `dfiles`, `mpv`, flags) · `theming` (`matugen`, GTK/Qt, Darkly, `environment.d`) · `assets` (`fonts`, `wallpapers`) · `personal` *(opt-in via `--me`)* · `installation` *(OS package scripts)*
+[dms]
+"Mod+Y"                = "wallpaper"
+"Mod+Comma"            = "settings toggle"
+"Mod+N"                = "notifications toggle"
+"Mod+V"                = "clipboard toggle"
+"Mod+M"                = "processlist focusOrToggle"
+"Mod+Shift+N"          = "notepad toggle"
+"Mod+Alt+L"            = "lock"
+"Mod+X"                = "powermenu toggle"
+"Mod+Shift+Slash"      = "cheatsheet-toggle"
+
+[screenshots]
+"Print"                = "screenshot --no-notify"
+"Mod+Print"            = "screenCaptureToolbar toggle"
+
+[layout]
+"Mod+O"                = "overview-toggle"
+"Mod+1..9"             = "workspace-switch"
+"Mod+Alt+0"            = "window-set-primary-extent 0.87"
+"Mod+Alt+9"            = "window-set-primary-extent 0.63"
+"Mod+Alt+8"            = "window-set-primary-extent 0.5"
+"Mod+Alt+7"            = "window-set-primary-extent 0.37"
+"Mod+Alt+Minus"        = "split 50/50"
+"Mod+Alt+Equal"        = "split 63/37"
+"Ctrl+Mod+L"           = "workspace-set-layout toggle"
+"Ctrl+Mod+0..7"        = "scrolling | dwindle | master | stacking"
+"Mod+W"                = "column-toggle-tabbed"
+```
+
+---
+
+`wm` (`umbriel`, `dms`, portals) · `shell` (`zsh`, `starship`, `sheldon`, `atuin`) · `term` (`kitty`, `fastfetch`, `btop`, `cava`, `qman`, `glow`, `lazygit`) · `editors` (`mitos`, `micro`, `zed`, `fresh`) · `apps` (`yazi`, `dfiles`, `mpv`, flags) · `theming` (`matugen`, GTK/Qt, Darkly, `environment.d`) · `assets` (`fonts`, `wallpapers`) · `personal` _(opt-in via `--me`)_ · `installation` _(OS package scripts)_
 
 <sub>umbriel · dux shell · matugen · kitty · mitos · micro · zed · yazi · adw-gtk3 · darkly · MIT license</sub>

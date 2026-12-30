@@ -11,8 +11,6 @@
 **/.uuid
 **/.zcompdump*
 **/*.zwc
-**/__pycache__/
-**/*.pyc
 # OS & editor artifacts
 .DS_Store
 Thumbs.db
