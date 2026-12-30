@@ -7,6 +7,7 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "cli_default_open_behavior": "existing_window",
   "markdown_preview": {
     "code_font_family": "Noto Sans Mono",
     "font_family": "Noto Sans",
@@ -94,8 +95,8 @@
   "ui_font_size": 18.9,
   "buffer_font_size": 16.75,
   "theme": {
-    "mode": "dark",
-    "light": "Zedwaita Light",
+    "mode": "system",
+    "light": "One Light",
     "dark": "Ayu Mirage",
   },
 }

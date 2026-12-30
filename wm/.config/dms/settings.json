@@ -1,19 +1,8 @@
 {
   "currentThemeName": "dynamic",
   "currentThemeCategory": "dynamic",
-  "customThemeFile": "@HOME@/.config/dms/themes/gruvboxMulti/theme.json",
-  "registryThemeVariants": {
-    "gruvboxMulti": {
-      "dark": {
-        "flavor": "classic-medium-light",
-        "accent": "green"
-      },
-      "light": {
-        "flavor": "material-hard-light",
-        "accent": "blue"
-      }
-    }
-  },
+  "customThemeFile": "",
+  "registryThemeVariants": {},
   "matugenScheme": "scheme-neutral",
   "matugenContrast": 0.03,
   "floatingWindowSyncGlobal": false,

@@ -124,7 +124,10 @@ media_and_files:
     - gpu-next + vulkan + vaapi hwdec
     - ewa_lanczossharp/spline36/hermite, sigmoid upscaling
     - modernz & thumbfast
-  yazi: smart-enter plugin, extra nerd icons
+  yazi:
+    - smart-enter & piper plugins, extra nerd icons
+    - edit opener: micro / mitos (ms)
+    - markdown: glow preview (github-dark) & open (glow -t)
 
 system_and_gaming:
   proton: single system-wide proton-cachyos-slr #Steam, Heronite & Lutris via --proton / --me
@@ -149,12 +152,13 @@ cd ~/dankdots
 ```
 
 ```text
-Usage: ./install.sh [--me] [--sync | --uninstall | --proton] [pkg...]
+Usage: ./install.sh [--me] [--sync [-y] | --uninstall | --proton] [pkg|app...]
 
   (default)    copy configs into $HOME (backups in ~/.dotfiles-backup/<ts>/)
   --me         include machine-specific, personal/ & proton-cachyos-slr (no backup)
   --proton     install only proton-cachyos-slr (Steam & Lutris/Heronite)
-  --sync       pull changed tracked files from $HOME & prompt for new files
+  --sync       interactively pick changed/new files from $HOME (accepts pkg or app names)
+  -y, --yes    sync all changed tracked files without prompting (with --sync)
   --uninstall  restore latest backup from ~/.dotfiles-backup/ & remove added files
 ```
 

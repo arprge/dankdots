@@ -4,11 +4,11 @@ match.namespace = "^dms:(popout|context-menu|tooltip|dock-window-preview)$"
 blur_optimized = false
 
 [[layer_rule]]
-match.namespace = "^dms:(bar|popout|context-menu|tooltip|dock-window-preview)$"
+match.namespace = "^dms:(popout|context-menu|tooltip|dock-window-preview)$"
 blur = false
 
 [appearance.blur]
-radius = 5
+radius = 8
 passes = 3
 noise = 0.01
 
