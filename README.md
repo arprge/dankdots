@@ -43,11 +43,11 @@
 
 ## Highlights
 
-- **Matugen theming** — custom templates for `umbriel`, `kitty` (dynamic `transparent_background_colors`), `mitos` (matugen & choco variants), `micro`, and `qman`
-- **Umbriel visuals & layout** — `oklch-border` & melt/unmelt/lens-fall GLSL animations, blur/window rules, `Mod+Alt` column presets (87/63/50/37%) and 50/50 & 63/37 splits
-- **Editors** — `mitos` (Helix fork) with detached `Space m` opaque GitHub Dark `glow -t` preview and some Alt binds, modal `zed` (`helix_mode`) matching `mitos` keybinds; `micro` with `matugen` & `warm-stone` themes
-- **Shell & apps** — custom `starship` prompt with per-directory icons, `y` yazi wrapper, `kitty` cursor trail & powerline tabs, `cava` GLSL shaders, `yazi` `smart-enter` + nerd icons, `mpv-anilist-updater`
-- **Shared Proton** — single system-wide `proton-cachyos-slr` via `--proton` / `--me`
+- Matugen theming — custom templates for `umbriel`, `kitty` (dynamic `transparent_background_colors`), `mitos` (matugen & choco variants), `micro`, and `qman`
+- Umbriel visuals & layout — `oklch-border` & melt/unmelt/lens-fall GLSL animations, blur/window rules, `Mod+Alt` column presets (87/63/50/37%) and 50/50 & 63/37 splits
+- Editors — `mitos` (Helix fork) with detached `Space m` opaque GitHub Dark `glow -t` preview and some Alt binds, modal `zed` (`helix_mode`) matching `mitos` keybinds; `micro` with `matugen` & `warm-stone` themes
+- Shell & apps — custom `starship` prompt with per-directory icons, `y` yazi wrapper, `kitty` cursor trail & powerline tabs, `cava` GLSL shaders, `yazi` `smart-enter` + nerd icons, `mpv-anilist-updater`
+- Shared Proton — single system-wide `proton-cachyos-slr` via `--proton` / `--me`
 
 ## Install
 
