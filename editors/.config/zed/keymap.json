@@ -11,8 +11,8 @@
     "context": "Editor && vim_mode == helix_normal && !menu",
     "bindings": {
       "ctrl-s": "workspace::Save",
-      "space m": "markdown::OpenPreviewToTheSide"
-    }
+      "space m": "markdown::OpenPreviewToTheSide",
+    },
   },
 
   // ========== Insert ==========
@@ -20,14 +20,14 @@
     "context": "Editor && vim_mode == insert",
     "bindings": {
       "alt-z": "vim::SwitchToHelixNormalMode",
-      "ctrl-o": "vim::SwitchToHelixNormalMode",
+      "ctrl-k": "vim::SwitchToHelixNormalMode",
       "ctrl-s": [
         "action::Sequence",
-        ["vim::SwitchToHelixNormalMode", "workspace::Save"]
+        ["vim::SwitchToHelixNormalMode", "workspace::Save"],
       ],
       "ctrl-q": [
         "action::Sequence",
-        ["vim::SwitchToHelixNormalMode", "pane::CloseActiveItem"]
+        ["vim::SwitchToHelixNormalMode", "pane::CloseActiveItem"],
       ],
       "alt-h": "editor::MoveLeft",
       "alt-j": "editor::MoveDown",
@@ -37,8 +37,8 @@
       "alt-b": "editor::MoveToPreviousWordStart",
       "alt-o": "editor::NewlineBelow",
       "alt-u": "editor::Undo",
-      "alt-shift-u": "editor::Redo"
-    }
+      "alt-shift-u": "editor::Redo",
+    },
   },
 
   // ========== Helix Select ==========
@@ -48,15 +48,15 @@
       "alt-z": "vim::SwitchToHelixNormalMode",
       "ctrl-s": [
         "action::Sequence",
-        ["vim::SwitchToHelixNormalMode", "workspace::Save"]
-      ]
-    }
+        ["vim::SwitchToHelixNormalMode", "workspace::Save"],
+      ],
+    },
   },
 
   // ========== Global ==========
   {
     "bindings": {
-      "ctrl-e": "project_panel::Toggle"
-    }
-  }
+      "ctrl-e": "project_panel::Toggle",
+    },
+  },
 ]

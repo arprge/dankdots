@@ -83,7 +83,7 @@ editors:
     normal:
       C-s: save
     insert:
-      A-z / C-o: normal mode
+      A-z / C-k: normal mode
       C-s / C-q: save / quit
       A-h/j/k/l: move
       A-w / A-b: word jump

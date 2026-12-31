@@ -32,7 +32,7 @@ C-s = ":w"
 
 [keys.insert]
 A-z = "normal_mode"
-C-o = "normal_mode"
+C-k = "normal_mode"
 C-s = ["normal_mode", "commit_undo_checkpoint", ":w"]
 C-q= ["normal_mode", ":q"]
 
